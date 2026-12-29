@@ -1,0 +1,2154 @@
+{
+  "users": [
+    {
+      "id": "usr-admin",
+      "name": "أحمد المنصور (المدير)",
+      "email": "admin@miraj.edu",
+      "accessCode": "ADM-9001",
+      "passwordHash": "d84a287adbd2a71ba4dd17cadbb8bb9a21a40d1a96d988d9bf0580dce40b01ec8df1956cbf064b0ed64224e06d7f8e3029e2ae355956c665d8c4637d66370cba",
+      "passwordSalt": "377e85bb12c8be08be1b8bc12406de8e",
+      "role": "admin",
+      "active": true,
+      "createdAt": "2026-12-27T21:04:59.613Z",
+      "lastLoginAt": "2026-12-29T21:22:26.536Z"
+    },
+    {
+      "id": "usr-editor",
+      "name": "ندى الشريف (محررة المحتوى)",
+      "email": "editor@miraj.edu",
+      "accessCode": "EDT-3001",
+      "passwordHash": "f2e418e29be34324281ae9661523f47d2ef1892a164959491579757ce7c4ef57d9743a757e8db48bdba3f12af4d12a6fbca5ead0ef80fdcf0abf6ed6f579345b",
+      "passwordSalt": "777244e4beff2dea5168eca4fcf3f3ae",
+      "role": "editor",
+      "active": true,
+      "createdAt": "2026-12-27T21:04:59.613Z",
+      "lastLoginAt": "2026-12-29T21:15:31.792Z"
+    },
+    {
+      "id": "usr-monitor",
+      "name": "كريم عبدالله (مراقب الطلاب)",
+      "email": "monitor@miraj.edu",
+      "accessCode": "MON-2001",
+      "passwordHash": "775c3cbd8428269bfcd8bf99172e6d828385464377a26bd97b54ee03b3dcb72f55e9a48b8a1cee04317de2a1d2e191a7e15919ab35466a6214f5967835016d49",
+      "passwordSalt": "0e5cbb0013bcac4c46ce058374d1cac1",
+      "role": "monitor",
+      "active": true,
+      "createdAt": "2026-12-27T21:04:59.613Z",
+      "lastLoginAt": "2026-12-29T21:14:17.258Z"
+    },
+    {
+      "id": "usr-student-1",
+      "name": "يوسف حسن",
+      "email": "student@miraj.edu",
+      "accessCode": "STU-1001",
+      "passwordHash": "e015fb85bf48dd5ee3ed43c544288f87fa0fde4acc1c3a038c953c5ae4695c25a28d514cf4cb4b36d9410c401f17028913f6ffaaa039f94e626e671c559fbee5",
+      "passwordSalt": "8aa31c8c90ab8acde9fb5172d336f8ca",
+      "role": "student",
+      "active": true,
+      "createdAt": "2026-12-27T21:04:59.613Z",
+      "lastLoginAt": "2026-12-29T21:31:15.482Z"
+    },
+    {
+      "id": "usr-student-2",
+      "name": "سارة محمد",
+      "email": "sara@miraj.edu",
+      "accessCode": "STU-1002",
+      "passwordHash": "24fb823d56bc71ac1774e9c9eb66068ea927a969e1f02dd75bd6c3fa0987c91b96a1435ca20847eb59a26ab7ca6f1c88e0f2a18d00bdd822b2917395097c8958",
+      "passwordSalt": "28c82edd135c39b72da22069adc2ed6e",
+      "role": "student",
+      "active": true,
+      "createdAt": "2026-12-27T21:04:59.613Z",
+      "lastLoginAt": "2026-12-28T21:04:59.613Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-foundations",
+      "order": 1,
+      "title": {
+        "ar": "المسار التأسيسي",
+        "en": "Foundations Track",
+        "es": "Ruta de Fundamentos"
+      },
+      "description": {
+        "ar": "مدخل منظم لبناء الفهم الأساسي ومهارات التعلّم الذاتي خطوة بخطوة.",
+        "en": "A structured introduction to core concepts and self-paced study habits.",
+        "es": "Una introducción estructurada a los conceptos básicos y hábitos de estudio."
+      },
+      "imageUrl": "/src/assets/images/track_foundations_1798577945595.jpg",
+      "hidden": false
+    },
+    {
+      "id": "cat-practical",
+      "order": 2,
+      "title": {
+        "ar": "المسار التطبيقي",
+        "en": "Applied Practice Track",
+        "es": "Ruta Práctica Aplicada"
+      },
+      "description": {
+        "ar": "تطبيق عملي للمفاهيم عبر أمثلة واقعية وتدريبات موجهة بعد كل درس.",
+        "en": "Hands-on exercises and practical demonstrations after every lecture.",
+        "es": "Ejercicios prácticos y demostraciones reales después de cada lección."
+      },
+      "imageUrl": "/src/assets/images/track_practical_1798577946535.jpg",
+      "hidden": false
+    },
+    {
+      "id": "cat-mastery",
+      "order": 3,
+      "title": {
+        "ar": "مسار الإتقان والتقييم",
+        "en": "Mastery & Assessment Track",
+        "es": "Ruta de Dominio y Evaluación"
+      },
+      "description": {
+        "ar": "مراجعة شاملة واختبارات تقييمية متقدمة لقياس مدى استيعابك للمحتوى.",
+        "en": "Comprehensive reviews and final evaluations to confirm your mastery.",
+        "es": "Revisiones completas y evaluaciones finales para confirmar tu dominio."
+      },
+      "imageUrl": "/src/assets/images/track_mastery_1798577947535.jpg",
+      "hidden": false
+    }
+  ],
+  "lessons": [
+    {
+      "id": "les-1",
+      "categoryId": "cat-foundations",
+      "order": 1,
+      "lectureNumber": 1,
+      "title": {
+        "ar": "الدرس الأول: مدخل إلى التعلّم المنظم وأهداف المنصة",
+        "en": "Lesson 1: Introduction to Structured Learning",
+        "es": "Lección 1: Introducción al Aprendizaje Estructurado"
+      },
+      "description": {
+        "ar": "تعرّف على طريقة عمل المسار المتتابع وكيفية استغلال الفيديو والاختبار القصير لتثبيت المعلومة دون تشتت.",
+        "en": "Learn how the sequential roadmap works and how pairing focused video with short quizzes strengthens retention.",
+        "es": "Aprende cómo funciona la ruta secuencial y cómo combinar video enfocado con cuestionarios breves."
+      },
+      "durationSeconds": 45,
+      "videoType": "direct",
+      "videoUrl": "/videos/lesson-1.mp4",
+      "downloadable": true,
+      "watchThresholdPercent": 75,
+      "hidden": false,
+      "quizTitle": {
+        "ar": "اختبار الدرس الأول: مبادئ التعلّم المنظم",
+        "en": "Lesson 1 Quiz: Learning Principles",
+        "es": "Cuestionario 1: Principios de Aprendizaje"
+      },
+      "quizType": "internal",
+      "googleFormUrl": "",
+      "passScorePercent": 60,
+      "questions": [
+        {
+          "id": "q-1-1",
+          "type": "mcq",
+          "prompt": {
+            "ar": "ما الهدف الرئيسي من فتح الدروس بشكل متتابع بعد كل اختبار؟",
+            "en": "What is the main purpose of unlocking lessons sequentially after each quiz?",
+            "es": "¿Cuál es el objetivo principal de desbloquear las lecciones secuencialmente?"
+          },
+          "options": [
+            {
+              "ar": "ضمان فهم الدرس الحالي قبل الانتقال للدرس التالي",
+              "en": "Ensure mastery of the current lesson before moving on",
+              "es": "Asegurar el dominio de la lección actual antes de avanzar"
+            },
+            {
+              "ar": "تعقيد تجربة الاستخدام فقط",
+              "en": "Make navigation harder",
+              "es": "Complicar la navegación"
+            },
+            {
+              "ar": "إخفاء مدة الفيديو عن المتعلم",
+              "en": "Hide video duration from learners",
+              "es": "Ocultar la duración del video"
+            }
+          ],
+          "correctIndex": 0,
+          "explanation": {
+            "ar": "التتابع يبني المعرفة بشكل تراكمي ويضمن عدم فوات الأساسيات.",
+            "en": "Sequential mastery builds cumulative knowledge without missing foundations.",
+            "es": "El dominio secuencial construye conocimiento sólido paso a paso."
+          }
+        },
+        {
+          "id": "q-1-2",
+          "type": "tf",
+          "prompt": {
+            "ar": "يمكنك إغلاق المنصة ثم العودة لاحقاً وسيبقى الفيديو محفوظاً عند آخر دقيقة توقفت عندها.",
+            "en": "You can close the platform and return later; the video resumes where you paused.",
+            "es": "Puedes cerrar la plataforma y volver más tarde; el video continuará donde lo dejaste."
+          },
+          "options": [
+            {
+              "ar": "صحيح",
+              "en": "True",
+              "es": "Verdadero"
+            },
+            {
+              "ar": "خطأ",
+              "en": "False",
+              "es": "Falso"
+            }
+          ],
+          "correctIndex": 0,
+          "explanation": {
+            "ar": "تحفظ المنصة موضع التشغيل محلياً في متصفحك لتوفير الوقت والإنترنت.",
+            "en": "The platform saves playback position locally in your browser.",
+            "es": "La plataforma guarda la posición de reproducción en tu navegador."
+          }
+        },
+        {
+          "id": "q-1-3",
+          "type": "mcq",
+          "prompt": {
+            "ar": "أي من الخيارات التالية متاح داخل مشغّل الفيديو؟",
+            "en": "Which of the following controls is available in the video player?",
+            "es": "¿Cuál de estos controles está disponible en el reproductor?"
+          },
+          "options": [
+            {
+              "ar": "التقديم والتأخير، التحكم في السرعة، والتنزيل على الجهاز",
+              "en": "Seek forward/back, speed control, and download",
+              "es": "Adelantar/retroceder, velocidad y descarga"
+            },
+            {
+              "ar": "تشغيل إجباري بدون إيقاف مؤقت",
+              "en": "Forced playback without pause",
+              "es": "Reproducción forzada sin pausa"
+            },
+            {
+              "ar": "سرعة واحدة فقط طوال الدرس",
+              "en": "Single fixed playback speed",
+              "es": "Una sola velocidad fija"
+            }
+          ],
+          "correctIndex": 0,
+          "explanation": {
+            "ar": "يتيح لك المشغّل التحكم الكامل في الوتيرة المناسبة لاستيعابك.",
+            "en": "You have full control over playback speed, seeking, and downloads.",
+            "es": "Tienes control total sobre la velocidad, avance y descarga."
+          }
+        }
+      ],
+      "attachments": []
+    },
+    {
+      "id": "les-2",
+      "categoryId": "cat-foundations",
+      "order": 2,
+      "lectureNumber": 2,
+      "title": {
+        "ar": "الدرس الثاني: مهارات التلخيص وتدوين الملاحظات الذكية",
+        "en": "Lesson 2: Smart Note-Taking and Summarization",
+        "es": "Lección 2: Toma de Apuntes y Resumen Inteligente"
+      },
+      "description": {
+        "ar": "استراتيجيات عملية لتحويل المحاضرة المرئية إلى خريطة مفاهيم واضحة يسهل مراجعتها قبل الاختبار.",
+        "en": "Practical techniques to turn video lectures into concise visual summaries for fast review.",
+        "es": "Técnicas prácticas para convertir las clases en resúmenes claros y fáciles de repasar."
+      },
+      "durationSeconds": 45,
+      "videoType": "direct",
+      "videoUrl": "/videos/lesson-2.mp4",
+      "downloadable": true,
+      "watchThresholdPercent": 75,
+      "hidden": false,
+      "quizTitle": {
+        "ar": "اختبار الدرس الثاني: تدوين الملاحظات",
+        "en": "Lesson 2 Quiz: Note-Taking",
+        "es": "Cuestionario 2: Toma de Apuntes"
+      },
+      "quizType": "internal",
+      "googleFormUrl": "",
+      "passScorePercent": 60,
+      "questions": [
+        {
+          "id": "q-2-1",
+          "type": "mcq",
+          "prompt": {
+            "ar": "ما أفضل وقت لمراجعة ملاحظاتك السريعة؟",
+            "en": "When is the best time to review your concise notes?",
+            "es": "¿Cuál es el mejor momento para repasar tus apuntes?"
+          },
+          "options": [
+            {
+              "ar": "مباشرة بعد انتهاء الفيديو وقبل بدء الاختبار",
+              "en": "Right after finishing the video and before the quiz",
+              "es": "Justo después del video y antes del cuestionario"
+            },
+            {
+              "ar": "بعد مرور عام كامل",
+              "en": "After a full year",
+              "es": "Después de un año completo"
+            },
+            {
+              "ar": "لا حاجة للمراجعة مطلقاً",
+              "en": "Review is never needed",
+              "es": "Nunca es necesario repasar"
+            }
+          ],
+          "correctIndex": 0,
+          "explanation": {
+            "ar": "المراجعة الفورية ترفع معدل الاستبقاء في الذاكرة طويلة المدى.",
+            "en": "Immediate review reinforces long-term memory retention.",
+            "es": "El repaso inmediato fortalece la retención a largo plazo."
+          }
+        },
+        {
+          "id": "q-2-2",
+          "type": "tf",
+          "prompt": {
+            "ar": "كتابة كل كلمة يقولها المحاضر حرفياً أفضل من تلخيص الأفكار الرئيسية بأسلوبك.",
+            "en": "Transcribing every word verbatim is better than summarizing key ideas in your own words.",
+            "es": "Copiar cada palabra literalmente es mejor que resumir las ideas principales."
+          },
+          "options": [
+            {
+              "ar": "صحيح",
+              "en": "True",
+              "es": "Verdadero"
+            },
+            {
+              "ar": "خطأ",
+              "en": "False",
+              "es": "Falso"
+            }
+          ],
+          "correctIndex": 1,
+          "explanation": {
+            "ar": "التلخيص بأسلوبك الشخصي يحفّز الفهم العميق ويوفر وقت المراجعة.",
+            "en": "Summarizing in your own words builds deeper comprehension.",
+            "es": "Resumir con tus propias palabras mejora la comprensión."
+          }
+        }
+      ],
+      "attachments": []
+    },
+    {
+      "id": "les-3",
+      "categoryId": "cat-practical",
+      "order": 3,
+      "lectureNumber": 3,
+      "title": {
+        "ar": "الدرس الثالث: إدارة الوقت والتركيز أثناء الدراسة عن بُعد",
+        "en": "Lesson 3: Time Management & Remote Focus",
+        "es": "Lección 3: Gestión del Tiempo y Concentración"
+      },
+      "description": {
+        "ar": "كيف تصمم جلسات دراسة قصيرة ومنتجة وتقيس زمن إنجازك للاختبارات والتطبيقات.",
+        "en": "How to structure productive study sprints and track completion timing across sessions.",
+        "es": "Cómo estructurar sesiones productivas de estudio y medir tu tiempo de práctica."
+      },
+      "durationSeconds": 45,
+      "videoType": "direct",
+      "videoUrl": "/videos/lesson-3.mp4",
+      "downloadable": true,
+      "watchThresholdPercent": 75,
+      "hidden": false,
+      "quizTitle": {
+        "ar": "اختبار الدرس الثالث: إدارة الوقت",
+        "en": "Lesson 3 Quiz: Time Management",
+        "es": "Cuestionario 3: Gestión del Tiempo"
+      },
+      "quizType": "internal",
+      "googleFormUrl": "",
+      "passScorePercent": 60,
+      "questions": [
+        {
+          "id": "q-3-1",
+          "type": "mcq",
+          "prompt": {
+            "ar": "ما هي الميزة الأساسية لتقسيم الدراسة إلى جلسات تركيز قصيرة (مثل 25 دقيقة)؟",
+            "en": "What is the main benefit of short focused study blocks (e.g., 25 minutes)?",
+            "es": "¿Cuál es el principal beneficio de los bloques cortos de estudio?"
+          },
+          "options": [
+            {
+              "ar": "تقليل الإرهاق الذهني ورفع جودة التركيز",
+              "en": "Reduce fatigue and improve concentration",
+              "es": "Reducir el cansancio y mejorar el enfoque"
+            },
+            {
+              "ar": "إضاعة المزيد من الوقت",
+              "en": "Waste more time",
+              "es": "Perder más tiempo"
+            },
+            {
+              "ar": "منع المتعلم من فهم الأسئلة",
+              "en": "Prevent understanding questions",
+              "es": "Impedir entender las preguntas"
+            }
+          ],
+          "correctIndex": 0,
+          "explanation": {
+            "ar": "الفترات المركزة تليها استراحة قصيرة تحافظ على نشاط الذهن.",
+            "en": "Focused intervals followed by short breaks sustain cognitive energy.",
+            "es": "Los intervalos enfocados seguidos de pausas mantienen la energía mental."
+          }
+        },
+        {
+          "id": "q-3-2",
+          "type": "tf",
+          "prompt": {
+            "ar": "تتيح المنصة تعديل حجم الخط والوضع الداكن لراحة العين أثناء الدراسة الليلية.",
+            "en": "The platform allows adjusting font size and dark mode for comfortable night reading.",
+            "es": "La plataforma permite ajustar el tamaño de fuente y el modo oscuro."
+          },
+          "options": [
+            {
+              "ar": "صحيح",
+              "en": "True",
+              "es": "Verdadero"
+            },
+            {
+              "ar": "خطأ",
+              "en": "False",
+              "es": "Falso"
+            }
+          ],
+          "correctIndex": 0,
+          "explanation": {
+            "ar": "من صفحة التحكم الشخصية يمكنك تخصيص الخط والوضع الداكن واللغة واتجاه النص.",
+            "en": "You can customize font size, dark mode, language, and direction in Profile settings.",
+            "es": "Puedes personalizar fuente, tema oscuro, idioma y dirección en tu perfil."
+          }
+        }
+      ],
+      "attachments": []
+    },
+    {
+      "id": "les-4",
+      "categoryId": "cat-practical",
+      "order": 4,
+      "lectureNumber": 4,
+      "title": {
+        "ar": "الدرس الرابع: التفكير التحليلي وحل المشكلات خطوة بخطوة",
+        "en": "Lesson 4: Analytical Thinking & Problem Solving",
+        "es": "Lección 4: Pensamiento Analítico y Resolución"
+      },
+      "description": {
+        "ar": "تقسيم التحديات المعقدة إلى أجزاء صغيرة قابلة للفهم والاختبار والتطبيق العملي.",
+        "en": "Breaking down complex challenges into manageable, testable steps.",
+        "es": "Dividir desafíos complejos en pasos manejables y verificables."
+      },
+      "durationSeconds": 45,
+      "videoType": "direct",
+      "videoUrl": "/videos/lesson-4.mp4",
+      "downloadable": true,
+      "watchThresholdPercent": 75,
+      "hidden": false,
+      "quizTitle": {
+        "ar": "اختبار الدرس الرابع: التفكير التحليلي",
+        "en": "Lesson 4 Quiz: Analytical Thinking",
+        "es": "Cuestionario 4: Pensamiento Analítico"
+      },
+      "quizType": "internal",
+      "googleFormUrl": "",
+      "passScorePercent": 60,
+      "questions": [
+        {
+          "id": "q-4-1",
+          "type": "mcq",
+          "prompt": {
+            "ar": "ما الخطوة الأولى عند مواجهة مشكلة تعليمية مركبة؟",
+            "en": "What is the first step when facing a complex learning problem?",
+            "es": "¿Cuál es el primer paso ante un problema complejo?"
+          },
+          "options": [
+            {
+              "ar": "فهم المطلوب وتقسيم المشكلة إلى أجزاء صغيرة",
+              "en": "Understand the goal and break it into smaller parts",
+              "es": "Entender el objetivo y dividirlo en partes"
+            },
+            {
+              "ar": "الانتقال مباشرة للتخمين العشوائي",
+              "en": "Jump straight to random guessing",
+              "es": "Adivinar al azar"
+            },
+            {
+              "ar": "تجاهل المعطيات المتاحة",
+              "en": "Ignore given information",
+              "es": "Ignorar la información disponible"
+            }
+          ],
+          "correctIndex": 0,
+          "explanation": {
+            "ar": "تفكيك المشكلة يجعل الحل أوضح وأسرع وأكثر دقة.",
+            "en": "Decomposition makes solutions clearer, faster, and more accurate.",
+            "es": "Descomponer el problema hace la solución más clara y precisa."
+          }
+        },
+        {
+          "id": "q-4-2",
+          "type": "mcq",
+          "prompt": {
+            "ar": "كيف تستفيد من عرض شرح الإجابة بعد تسليم الاختبار؟",
+            "en": "How do answer explanations after quiz submission help?",
+            "es": "¿Cómo ayudan las explicaciones tras enviar el cuestionario?"
+          },
+          "options": [
+            {
+              "ar": "تصحيح المفاهيم الخاطئة وتثبيت الفهم الصحيح",
+              "en": "Correct misconceptions and reinforce right reasoning",
+              "es": "Corregir errores y reforzar el razonamiento"
+            },
+            {
+              "ar": "ليس لها أي فائدة تعليمية",
+              "en": "They have no learning value",
+              "es": "No aportan valor educativo"
+            },
+            {
+              "ar": "تحذف تقدمك السابق",
+              "en": "They erase prior progress",
+              "es": "Borran el progreso previo"
+            }
+          ],
+          "correctIndex": 0,
+          "explanation": {
+            "ar": "التغذية الراجعة الفورية جزء أساسي من التعلّم النشط.",
+            "en": "Immediate feedback is central to active learning.",
+            "es": "La retroalimentación inmediata es clave en el aprendizaje activo."
+          }
+        }
+      ],
+      "attachments": []
+    },
+    {
+      "id": "les-5",
+      "categoryId": "cat-mastery",
+      "order": 5,
+      "lectureNumber": 5,
+      "title": {
+        "ar": "الدرس الخامس: المراجعة التكاملية وربط المفاهيم",
+        "en": "Lesson 5: Integrative Review & Synthesis",
+        "es": "Lección 5: Revisión Integral y Síntesis"
+      },
+      "description": {
+        "ar": "تجميع ما تعلمته في المسارين التأسيسي والتطبيقي لبناء صورة متكاملة قبل التقييم النهائي.",
+        "en": "Connect everything from the foundations and applied tracks ahead of the final assessment.",
+        "es": "Conecta todo lo aprendido antes de la evaluación final."
+      },
+      "durationSeconds": 45,
+      "videoType": "direct",
+      "videoUrl": "/videos/lesson-5.mp4",
+      "downloadable": true,
+      "watchThresholdPercent": 75,
+      "hidden": false,
+      "quizTitle": {
+        "ar": "اختبار الدرس الخامس: المراجعة التكاملية",
+        "en": "Lesson 5 Quiz: Integrative Review",
+        "es": "Cuestionario 5: Revisión Integral"
+      },
+      "quizType": "internal",
+      "googleFormUrl": "",
+      "passScorePercent": 60,
+      "questions": [
+        {
+          "id": "q-5-1",
+          "type": "tf",
+          "prompt": {
+            "ar": "ربط المفاهيم الجديدة بما سبق تعلمه يساعد على تذكرها لفترة أطول.",
+            "en": "Connecting new concepts to prior knowledge strengthens long-term recall.",
+            "es": "Conectar conceptos nuevos con conocimientos previos mejora la memoria."
+          },
+          "options": [
+            {
+              "ar": "صحيح",
+              "en": "True",
+              "es": "Verdadero"
+            },
+            {
+              "ar": "خطأ",
+              "en": "False",
+              "es": "Falso"
+            }
+          ],
+          "correctIndex": 0,
+          "explanation": {
+            "ar": "بناء شبكة علاقات بين المفاهيم هو جوهر التعلّم العميق.",
+            "en": "Building mental connections between ideas is the core of deep learning.",
+            "es": "Construir conexiones mentales es la base del aprendizaje profundo."
+          }
+        },
+        {
+          "id": "q-5-2",
+          "type": "mcq",
+          "prompt": {
+            "ar": "ما هي البيانات التي يتم توثيقها للطالب عند إتمام الاختبار؟",
+            "en": "What data is recorded when a student completes a quiz?",
+            "es": "¿Qué datos se registran cuando un estudiante completa un cuestionario?"
+          },
+          "options": [
+            {
+              "ar": "التاريخ والوقت، حالة الاجتياز، الدرجة، وزمن الحل",
+              "en": "Date/time, pass status, score, and duration spent",
+              "es": "Fecha/hora, estado, puntuación y tiempo empleado"
+            },
+            {
+              "ar": "اسم المتصفح فقط",
+              "en": "Browser name only",
+              "es": "Solo el nombre del navegador"
+            },
+            {
+              "ar": "لا يتم حفظ أي بيانات",
+              "en": "Nothing is saved",
+              "es": "No se guarda ningún dato"
+            }
+          ],
+          "correctIndex": 0,
+          "explanation": {
+            "ar": "يمكن للمشرف متابعة هذه السجلات ومزامنتها أو تصديرها إلى Google Sheets.",
+            "en": "Monitors can review these records and export or sync them to Google Sheets.",
+            "es": "Los monitores pueden revisar estos registros y exportarlos a Google Sheets."
+          }
+        }
+      ],
+      "attachments": []
+    },
+    {
+      "id": "les-6",
+      "categoryId": "cat-mastery",
+      "order": 6,
+      "lectureNumber": 6,
+      "title": {
+        "ar": "الدرس السادس: المشروع الختامي واستمارة التقييم (Google Form)",
+        "en": "Lesson 6: Capstone & Google Form Evaluation",
+        "es": "Lección 6: Evaluación Final en Google Form"
+      },
+      "description": {
+        "ar": "مثال عملي على درس مرتبط باختبار خارجي عبر نماذج جوجل (Google Forms)، ويمكن للمحرر تعديل الرابط في أي وقت.",
+        "en": "A practical example linking a lesson to a Google Form quiz; editors can replace the Form URL at any time.",
+        "es": "Un ejemplo práctico vinculado a Google Forms; los editores pueden cambiar el enlace en cualquier momento."
+      },
+      "durationSeconds": 45,
+      "videoType": "direct",
+      "videoUrl": "/videos/lesson-6.mp4",
+      "downloadable": true,
+      "watchThresholdPercent": 75,
+      "hidden": false,
+      "quizTitle": {
+        "ar": "استمارة التقييم النهائي (Google Form)",
+        "en": "Final Evaluation Form (Google Form)",
+        "es": "Formulario de Evaluación Final (Google Form)"
+      },
+      "quizType": "google_form",
+      "googleFormUrl": "",
+      "passScorePercent": 100,
+      "questions": [],
+      "attachments": []
+    }
+  ],
+  "videoProgress": [
+    {
+      "userId": "usr-student-1",
+      "lessonId": "les-1",
+      "maxSeconds": 180,
+      "lastSeconds": 180,
+      "durationSeconds": 180,
+      "percent": 100,
+      "completed": true,
+      "firstWatchedAt": "2026-12-28T21:04:59.613Z",
+      "lastWatchedAt": "2026-12-28T21:04:59.613Z"
+    },
+    {
+      "userId": "usr-student-1",
+      "lessonId": "les-2",
+      "maxSeconds": 95,
+      "lastSeconds": 95,
+      "durationSeconds": 180,
+      "percent": 53,
+      "completed": false,
+      "firstWatchedAt": "2026-12-29T16:04:59.613Z",
+      "lastWatchedAt": "2026-12-29T16:04:59.613Z"
+    },
+    {
+      "userId": "usr-student-2",
+      "lessonId": "les-1",
+      "maxSeconds": 180,
+      "lastSeconds": 180,
+      "durationSeconds": 180,
+      "percent": 100,
+      "completed": true,
+      "firstWatchedAt": "2026-12-28T21:04:59.613Z",
+      "lastWatchedAt": "2026-12-28T21:04:59.613Z"
+    },
+    {
+      "userId": "usr-admin",
+      "lessonId": "les-5",
+      "maxSeconds": 611.306042,
+      "lastSeconds": 611.306042,
+      "durationSeconds": 611.306042,
+      "percent": 100,
+      "completed": true,
+      "firstWatchedAt": "2026-12-29T21:12:34.182Z",
+      "lastWatchedAt": "2026-12-29T21:13:00.130Z"
+    }
+  ],
+  "quizAttempts": [
+    {
+      "id": "qa-seed-1",
+      "userId": "usr-student-1",
+      "lessonId": "les-1",
+      "quizType": "internal",
+      "quizTitle": "اختبار الدرس الأول: مبادئ التعلّم المنظم",
+      "scorePercent": 100,
+      "correctCount": 3,
+      "totalQuestions": 3,
+      "passed": true,
+      "startedAt": "2026-12-28T21:09:59.613Z",
+      "submittedAt": "2026-12-28T21:12:23.613Z",
+      "durationSeconds": 144,
+      "answers": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "qa-seed-2",
+      "userId": "usr-student-2",
+      "lessonId": "les-1",
+      "quizType": "internal",
+      "quizTitle": "اختبار الدرس الأول: مبادئ التعلّم المنظم",
+      "scorePercent": 67,
+      "correctCount": 2,
+      "totalQuestions": 3,
+      "passed": true,
+      "startedAt": "2026-12-28T21:16:59.613Z",
+      "submittedAt": "2026-12-28T21:21:04.613Z",
+      "durationSeconds": 245,
+      "answers": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "qa-92d2c06074",
+      "userId": "usr-admin",
+      "lessonId": "les-5",
+      "quizType": "internal",
+      "quizTitle": "اختبار الدرس الخامس: المراجعة التكاملية",
+      "scorePercent": 50,
+      "correctCount": 1,
+      "totalQuestions": 2,
+      "passed": false,
+      "startedAt": "2026-12-29T21:13:20.104Z",
+      "submittedAt": "2026-12-29T21:13:12.241Z",
+      "durationSeconds": 10,
+      "answers": [
+        0,
+        2
+      ]
+    }
+  ],
+  "activityLogs": [
+    {
+      "userId": "usr-257df4a0cd",
+      "userName": "ياسر محمود",
+      "userEmail": "yasser.test@gmail.com",
+      "accessCode": "STU-8801",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:41:48.720Z",
+      "id": "log-8b0d982114",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-257df4a0cd",
+      "userName": "ياسر محمود",
+      "userEmail": "yasser.test@gmail.com",
+      "accessCode": "STU-8801",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:41:48.708Z",
+      "id": "log-fff7ef1f18",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-admin-11f3d540",
+      "userName": "Admin Test",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-6937",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:41:48.491Z",
+      "id": "log-71c9046d55",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-840e321d28",
+      "userName": "ندى أحمد",
+      "userEmail": "nada.test@gmail.com",
+      "accessCode": "STU-7772",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:15.585Z",
+      "id": "log-6e81aae36d",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-student-1",
+      "userName": "يوسف حسن",
+      "userEmail": "student@miraj.edu",
+      "accessCode": "STU-1001",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:15.482Z",
+      "id": "log-7733790f50",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-181f4fc9",
+      "userName": "مراقب الطلاب",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-7809",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:15.385Z",
+      "id": "log-bb8493dea7",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-840e321d28",
+      "userName": "ندى أحمد",
+      "userEmail": "nada.test@gmail.com",
+      "accessCode": "STU-7772",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:15.060Z",
+      "id": "log-e04349e9c8",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-840e321d28",
+      "userName": "ندى أحمد",
+      "userEmail": "nada.test@gmail.com",
+      "accessCode": "STU-7772",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:15.055Z",
+      "id": "log-bbee331d74",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-840e321d28",
+      "userName": "ندى أحمد",
+      "userEmail": "nada.test@gmail.com",
+      "accessCode": "STU-7772",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:14.960Z",
+      "id": "log-fc076be3e5",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-2091b085e8",
+      "userName": "عمر خالد",
+      "userEmail": "omar.test@gmail.com",
+      "accessCode": "STU-7771",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:14.911Z",
+      "id": "log-5eccbdfd9f",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-admin-e3686812",
+      "userName": "Test Admin",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-2053",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:14.811Z",
+      "id": "log-0714dac43d",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-editor-3ebc6e74",
+      "userName": "Test Editor",
+      "userEmail": "editor@miraj.edu",
+      "accessCode": "EDT-7261",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:14.762Z",
+      "id": "log-7220bafd96",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-024e4f9d",
+      "userName": "Monitor 45",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-8667",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:14.665Z",
+      "id": "log-a1414dbad2",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-0053ca9e",
+      "userName": "Monitor 50",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-1213",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:14.535Z",
+      "id": "log-f733351506",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-cc9eb811",
+      "userName": "Monitor 49",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-2895",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:14.405Z",
+      "id": "log-b00dda1742",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-f07ca00f",
+      "userName": "Monitor 48",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-8586",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:14.274Z",
+      "id": "log-20f0576425",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-99b89e5b",
+      "userName": "Monitor 44",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-2007",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:14.136Z",
+      "id": "log-d35fa41851",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-d6b803e5",
+      "userName": "Monitor 46",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-1574",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:13.999Z",
+      "id": "log-31657beb59",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-50c7c79b",
+      "userName": "Monitor 47",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-1240",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:13.863Z",
+      "id": "log-f0d1f45da7",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-9ddd0a0a",
+      "userName": "Monitor 35",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-3292",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:13.728Z",
+      "id": "log-48abbdce0c",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-f9fb0b2a",
+      "userName": "Monitor 43",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-9589",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:13.599Z",
+      "id": "log-5ae1de0d94",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-d51a3983",
+      "userName": "Monitor 42",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-4863",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:13.471Z",
+      "id": "log-6cb6032b09",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-3f8158ec",
+      "userName": "Monitor 41",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-4616",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:13.342Z",
+      "id": "log-a480084d3f",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-25793742",
+      "userName": "Monitor 40",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-3633",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:13.212Z",
+      "id": "log-422be2d31c",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-3e843e2a",
+      "userName": "Monitor 37",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-2224",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:13.072Z",
+      "id": "log-e23782c486",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-bd9796ba",
+      "userName": "Monitor 39",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-4169",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:12.941Z",
+      "id": "log-057e04a788",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-94b278ed",
+      "userName": "Monitor 38",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-6511",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:12.810Z",
+      "id": "log-1b0c2377cc",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-1e108d6a",
+      "userName": "Monitor 36",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-7031",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:12.680Z",
+      "id": "log-b06cd35169",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-10f0917f",
+      "userName": "Monitor 34",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-5503",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:12.550Z",
+      "id": "log-260d4eb78a",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-0f05af1f",
+      "userName": "Monitor 30",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-2055",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:12.420Z",
+      "id": "log-512a50c2d9",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-f1abfe5b",
+      "userName": "Monitor 32",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-3665",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:12.289Z",
+      "id": "log-eff71e95c9",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-d066955c",
+      "userName": "Monitor 33",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-9471",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:12.157Z",
+      "id": "log-6fb603e5a0",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-a6116235",
+      "userName": "Monitor 31",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-7983",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:12.024Z",
+      "id": "log-2179082966",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-fd08b85e",
+      "userName": "Monitor 29",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-2458",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:11.892Z",
+      "id": "log-e7965ca7c9",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-6bbccb41",
+      "userName": "Monitor 27",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-2732",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:11.761Z",
+      "id": "log-ce283858fe",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-e448180c",
+      "userName": "Monitor 28",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-9484",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:11.632Z",
+      "id": "log-e42fe9a516",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-26ccd7e9",
+      "userName": "Monitor 24",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-7778",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:11.502Z",
+      "id": "log-273a40a42d",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-700cc337",
+      "userName": "Monitor 26",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-1621",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:11.373Z",
+      "id": "log-d0b3a55bec",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-70b45e29",
+      "userName": "Monitor 25",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-5402",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:11.243Z",
+      "id": "log-ed0fe92098",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-4b25d6a9",
+      "userName": "Monitor 23",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-8137",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:11.108Z",
+      "id": "log-4c18cdcace",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-c9c54ae0",
+      "userName": "Monitor 20",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-7436",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:10.974Z",
+      "id": "log-90a0af7cc8",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-873f04c2",
+      "userName": "Monitor 22",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-1689",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:10.844Z",
+      "id": "log-33c42509e4",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-6cd50af7",
+      "userName": "Monitor 21",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-1339",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:10.713Z",
+      "id": "log-c48751e229",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-aab5abc2",
+      "userName": "Monitor 19",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-6296",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:10.584Z",
+      "id": "log-85c9949f9a",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-9f70e9fc",
+      "userName": "Monitor 11",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-9451",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:10.455Z",
+      "id": "log-c465a4447e",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-a7657922",
+      "userName": "Monitor 18",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-9714",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:10.329Z",
+      "id": "log-fd62c5d5c6",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-9021d10b",
+      "userName": "Monitor 17",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-5805",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:10.201Z",
+      "id": "log-b70a111c94",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-b2b215cc",
+      "userName": "Monitor 14",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-6393",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:10.071Z",
+      "id": "log-78df4a7d7b",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-80461760",
+      "userName": "Monitor 16",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-8355",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:09.941Z",
+      "id": "log-88b26ea634",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-e961f84e",
+      "userName": "Monitor 15",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-4944",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:09.810Z",
+      "id": "log-e27d4c7bb5",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-5ea3238a",
+      "userName": "Monitor 13",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-2888",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:09.681Z",
+      "id": "log-2d0ebaa08e",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-fcf7c1a3",
+      "userName": "Monitor 12",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-7154",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:09.547Z",
+      "id": "log-4dd371ea02",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-bf09297c",
+      "userName": "Monitor 10",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-3873",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:09.417Z",
+      "id": "log-830e001a74",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-942310e6",
+      "userName": "Monitor 9",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-3191",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:09.288Z",
+      "id": "log-d91ad3f14e",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-6887f7dc",
+      "userName": "Monitor 7",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-6837",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:09.152Z",
+      "id": "log-7202f0f650",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-3b760ef9",
+      "userName": "Monitor 8",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-8677",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:09.016Z",
+      "id": "log-3d4b9975cf",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-c43ea477",
+      "userName": "Monitor 6",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-6971",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:08.883Z",
+      "id": "log-336da4fe1c",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-55314ce1",
+      "userName": "Monitor 4",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-9123",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:08.750Z",
+      "id": "log-5d7233a0c8",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-874c389b",
+      "userName": "Monitor 5",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-4163",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:08.617Z",
+      "id": "log-bd5fe8b02d",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-5b6625b1",
+      "userName": "Monitor 3",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-7089",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:08.473Z",
+      "id": "log-85b2f0f607",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-60936ff9",
+      "userName": "Monitor 2",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-6123",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:08.338Z",
+      "id": "log-70e7324c99",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-c286e20b",
+      "userName": "Monitor 1",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-7655",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:31:08.204Z",
+      "id": "log-aed29e360d",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-admin",
+      "userName": "أحمد المنصور (المدير)",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-9001",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:22:26.536Z",
+      "id": "log-adb44e6385",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-admin",
+      "userName": "أحمد المنصور (المدير)",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-9001",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:17:32.962Z",
+      "id": "log-b28fc7be58",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-student-1",
+      "userName": "يوسف حسن",
+      "userEmail": "student@miraj.edu",
+      "accessCode": "STU-1001",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:17:27.059Z",
+      "id": "log-e2f852a036",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-admin",
+      "userName": "أحمد المنصور (المدير)",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-9001",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:17:26.944Z",
+      "id": "log-3703bad77d",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-admin",
+      "userName": "أحمد المنصور (المدير)",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-9001",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:17:15.357Z",
+      "id": "log-517a04bb42",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-editor",
+      "userName": "ندى الشريف (محررة المحتوى)",
+      "userEmail": "editor@miraj.edu",
+      "accessCode": "EDT-3001",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:15:31.792Z",
+      "id": "log-d037eb7d62",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-monitor",
+      "userName": "كريم عبدالله (مراقب الطلاب)",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-2001",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:14:17.258Z",
+      "id": "log-644d59a426",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-student-1",
+      "userName": "يوسف حسن",
+      "userEmail": "student@miraj.edu",
+      "accessCode": "STU-1001",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:13:49.604Z",
+      "id": "log-cda9eceea8",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-admin",
+      "userName": "أحمد المنصور (المدير)",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-9001",
+      "eventType": "quiz_failed",
+      "lessonId": "les-5",
+      "lessonTitle": "الدرس الخامس: المراجعة التكاملية وربط المفاهيم",
+      "quizTitle": "اختبار الدرس الخامس: المراجعة التكاملية",
+      "scorePercent": 50,
+      "durationSeconds": 10,
+      "timestamp": "2026-12-29T21:13:12.241Z",
+      "id": "log-8de2c699e0",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-admin",
+      "userName": "أحمد المنصور (المدير)",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-9001",
+      "eventType": "video_completed",
+      "lessonId": "les-5",
+      "lessonTitle": "الدرس الخامس: المراجعة التكاملية وربط المفاهيم",
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": 611,
+      "timestamp": "2026-12-29T21:13:00.130Z",
+      "id": "log-e46f497b6f",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-admin",
+      "userName": "أحمد المنصور (المدير)",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-9001",
+      "eventType": "video_started",
+      "lessonId": "les-5",
+      "lessonTitle": "الدرس الخامس: المراجعة التكاملية وربط المفاهيم",
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": 0,
+      "timestamp": "2026-12-29T21:12:34.182Z",
+      "id": "log-964d912309",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-admin",
+      "userName": "أحمد المنصور (المدير)",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-9001",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:09:43.375Z",
+      "id": "log-6f0f6af60c",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-admin",
+      "userName": "أحمد المنصور (المدير)",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-9001",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:09:33.798Z",
+      "id": "log-a011778dd6",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "usr-admin",
+      "userName": "أحمد المنصور (المدير)",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-9001",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T21:07:33.388Z",
+      "id": "log-2415653259",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
+      "id": "log-seed-1",
+      "userId": "usr-student-1",
+      "userName": "يوسف حسن",
+      "userEmail": "student@miraj.edu",
+      "accessCode": "STU-1001",
+      "eventType": "video_completed",
+      "lessonId": "les-1",
+      "lessonTitle": "الدرس الأول: مدخل إلى التعلّم المنظم وأهداف المنصة",
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": 180,
+      "timestamp": "2026-12-28T21:04:59.613Z",
+      "dayLabel": "الاثنين",
+      "syncedToSheet": false
+    },
+    {
+      "id": "log-seed-2",
+      "userId": "usr-student-1",
+      "userName": "يوسف حسن",
+      "userEmail": "student@miraj.edu",
+      "accessCode": "STU-1001",
+      "eventType": "quiz_passed",
+      "lessonId": "les-1",
+      "lessonTitle": "الدرس الأول: مدخل إلى التعلّم المنظم وأهداف المنصة",
+      "quizTitle": "اختبار الدرس الأول: مبادئ التعلّم المنظم",
+      "scorePercent": 100,
+      "durationSeconds": 144,
+      "timestamp": "2026-12-28T21:12:23.613Z",
+      "dayLabel": "الاثنين",
+      "syncedToSheet": false
+    },
+    {
+      "id": "log-seed-3",
+      "userId": "usr-student-2",
+      "userName": "سارة محمد",
+      "userEmail": "sara@miraj.edu",
+      "accessCode": "STU-1002",
+      "eventType": "quiz_passed",
+      "lessonId": "les-1",
+      "lessonTitle": "الدرس الأول: مدخل إلى التعلّم المنظم وأهداف المنصة",
+      "quizTitle": "اختبار الدرس الأول: مبادئ التعلّم المنظم",
+      "scorePercent": 67,
+      "durationSeconds": 245,
+      "timestamp": "2026-12-28T21:21:04.613Z",
+      "dayLabel": "الاثنين",
+      "syncedToSheet": false
+    },
+    {
+      "id": "log-seed-4",
+      "userId": "usr-student-1",
+      "userName": "يوسف حسن",
+      "userEmail": "student@miraj.edu",
+      "accessCode": "STU-1001",
+      "eventType": "video_started",
+      "lessonId": "les-2",
+      "lessonTitle": "الدرس الثاني: مهارات التلخيص وتدوين الملاحظات الذكية",
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": 95,
+      "timestamp": "2026-12-29T16:04:59.613Z",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    }
+  ],
+  "sheetsConfig": {
+    "webhookUrl": "",
+    "spreadsheetUrl": "",
+    "autoSync": true,
+    "lastSyncAt": null,
+    "lastSyncStatus": "idle",
+    "lastSyncMessage": ""
+  },
+  "settings": {
+    "platformNameAr": "منصة مِعراج للتعلّم المفتوح",
+    "platformNameEn": "Miraj Open Academy",
+    "platformNameEs": "Academia Abierta Miraj",
+    "defaultWatchThresholdPercent": 75,
+    "allowSelfRegistration": true,
+    "allowCodeOnlyLogin": true,
+    "requireApprovedStudentCode": true
+  },
+  "sessions": [
+    {
+      "token": "90283e7bc9ce93bd31b7d004b672dcc6bab127a5b545a154ce51bde0e5883d3d",
+      "userId": "usr-admin",
+      "createdAt": "2026-12-29T21:09:33.799Z",
+      "expiresAt": "2027-01-12T21:09:33.799Z"
+    },
+    {
+      "token": "bc72f83dee4879df7b32ee06f018f0b493119f3e0ed818f64ac7a98c48793c7f",
+      "userId": "usr-admin",
+      "createdAt": "2026-12-29T21:09:43.375Z",
+      "expiresAt": "2027-01-12T21:09:43.375Z"
+    },
+    {
+      "token": "b0e145442295717c62dd29a2d4d1a68ec8dfc6fdb6a437b25396c91e285ed10d",
+      "userId": "usr-editor",
+      "createdAt": "2026-12-29T21:15:31.792Z",
+      "expiresAt": "2027-01-12T21:15:31.792Z"
+    },
+    {
+      "token": "01f2539cfa760c0f0b3af7c58fdb7f4078591e6fded8d126081e69f66645c703",
+      "userId": "usr-admin",
+      "createdAt": "2026-12-29T21:17:15.357Z",
+      "expiresAt": "2027-01-12T21:17:15.357Z"
+    },
+    {
+      "token": "b4e5516c4da5ce28d229cf275eda2c0a5ddbd7cb7400edcd80d88565dea279bb",
+      "userId": "usr-admin",
+      "createdAt": "2026-12-29T21:17:26.944Z",
+      "expiresAt": "2027-01-12T21:17:26.944Z"
+    },
+    {
+      "token": "048a8bbb81bb3930fef658038e4085a053d0d00527e2d9ff38c7e6a0185842b6",
+      "userId": "usr-student-1",
+      "createdAt": "2026-12-29T21:17:27.059Z",
+      "expiresAt": "2027-01-12T21:17:27.059Z"
+    },
+    {
+      "token": "0d81afecbf82876139a1861eb895776f96162545254d59abe7db314a667def99",
+      "userId": "usr-admin",
+      "createdAt": "2026-12-29T21:17:32.962Z",
+      "expiresAt": "2027-01-12T21:17:32.962Z"
+    },
+    {
+      "token": "1f4e528cdc694c938343be090a3ef26732e84b7eda1a9a1bab56dff865035eae",
+      "userId": "usr-admin",
+      "createdAt": "2026-12-29T21:22:26.536Z",
+      "expiresAt": "2027-01-12T21:22:26.536Z"
+    },
+    {
+      "token": "7f26b345b45f1f28ff344c03cf628779a7f2a6c9cf82c0452c9aa81e56c6cb37",
+      "userId": "staff-monitor-181f4fc9",
+      "createdAt": "2026-12-29T21:31:15.385Z",
+      "expiresAt": "2027-01-12T21:31:15.385Z",
+      "staffSnapshot": {
+        "id": "staff-monitor-181f4fc9",
+        "name": "مراقب الطلاب",
+        "email": "monitor@miraj.edu",
+        "accessCode": "MON-7809",
+        "role": "monitor",
+        "active": true,
+        "createdAt": "2026-12-29T21:31:15.385Z",
+        "lastLoginAt": "2026-12-29T21:31:15.385Z"
+      }
+    },
+    {
+      "token": "b351ef130bf8347e803136023b64fca698f940de41585e1d4abd50af54b4da4d",
+      "userId": "usr-student-1",
+      "createdAt": "2026-12-29T21:31:15.482Z",
+      "expiresAt": "2027-01-12T21:31:15.482Z"
+    }
+  ],
+  "rolePasscodes": {
+    "monitor": {
+      "hash": "cfb4a16864c14179bc4f6fc0d1a97646958b684fd80d5ea44961651d816740748f618b6f6d55404862ff497ab97100ef9f9be8af4862d75568ee84374e74d7d1",
+      "salt": "5abb79de6ccbb00579a4178ce8263677"
+    },
+    "editor": {
+      "hash": "ddf0a85d6c4e65f158ae98b209bbb3cfc44df92747ad9bc6119265496b7fdb2419bbf27d48a32c8c92faacf17ae525eb5fd289a1c0cf78fd454c49dfd607c796",
+      "salt": "a61364b60ad3a1756f254aa39af3ca5e"
+    },
+    "admin": {
+      "hash": "687150aa54f374bffa2d7a5f330f784f92296110899083b706020eaf31ede86acd42acb01e7d6f66dcfcd27750a1ee926ea53058594fb868552e2f8ab2fa3bb0",
+      "salt": "a07c016ac4a6b54f3d559db718b259d9"
+    }
+  },
+  "approvedStudents": [
+    {
+      "id": "alw-8071a4c445",
+      "code": "STU-1001",
+      "email": "student@miraj.edu",
+      "name": "يوسف حسن",
+      "sourceSheet": "ترحيل تلقائي",
+      "createdAt": "2026-12-27T21:04:59.613Z",
+      "updatedAt": "2026-12-29T21:30:52.844Z"
+    },
+    {
+      "id": "alw-e68997e90d",
+      "code": "STU-1002",
+      "email": "sara@miraj.edu",
+      "name": "سارة محمد",
+      "sourceSheet": "ترحيل تلقائي",
+      "createdAt": "2026-12-27T21:04:59.613Z",
+      "updatedAt": "2026-12-29T21:30:52.844Z"
+    }
+  ]
+}

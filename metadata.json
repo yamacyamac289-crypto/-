@@ -1,0 +1,6 @@
+{
+  "name": "Miraj Open Academy",
+  "description": "A non-profit multilingual educational video and quiz platform with sequential lesson unlocking, browser video resume, role-based access control, activity tracking, and Google Sheets export/sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
