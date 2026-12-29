@@ -748,6 +748,22 @@
   ],
   "activityLogs": [
     {
+      "userId": "staff-admin-590c4706",
+      "userName": "المدير العام",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-2560",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-29T22:38:41.569Z",
+      "id": "log-b1dca4168a",
+      "dayLabel": "الثلاثاء",
+      "syncedToSheet": false
+    },
+    {
       "userId": "usr-257df4a0cd",
       "userName": "ياسر محمود",
       "userEmail": "yasser.test@gmail.com",
@@ -2115,6 +2131,22 @@
       "userId": "usr-student-1",
       "createdAt": "2026-12-29T21:31:15.482Z",
       "expiresAt": "2027-01-12T21:31:15.482Z"
+    },
+    {
+      "token": "8bd1126fc7d82b4611b9a863fedf930c17dbba11c64e8f623014f0a3711b4d4c",
+      "userId": "staff-admin-590c4706",
+      "createdAt": "2026-12-29T22:38:41.570Z",
+      "expiresAt": "2027-06-27T22:38:41.570Z",
+      "staffSnapshot": {
+        "id": "staff-admin-590c4706",
+        "name": "المدير العام",
+        "email": "admin@miraj.edu",
+        "accessCode": "ADM-2560",
+        "role": "admin",
+        "active": true,
+        "createdAt": "2026-12-29T22:38:41.569Z",
+        "lastLoginAt": "2026-12-29T22:38:41.569Z"
+      }
     }
   ],
   "rolePasscodes": {

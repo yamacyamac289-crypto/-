@@ -14,7 +14,10 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT || 3000);
 const IS_PROD = process.env.NODE_ENV === 'production';
-const DATA_DIR = path.resolve(__dirname, 'data');
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const BUNDLED_DATA_DIR = path.resolve(__dirname, 'data');
+const SEED_DB_PATH = path.join(BUNDLED_DATA_DIR, 'platform-db.json');
+const DATA_DIR = IS_VERCEL ? path.join('/tmp', 'miraj-data') : BUNDLED_DATA_DIR;
 const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
 const PUBLIC_DIR = path.resolve(__dirname, 'public');
 const DB_PATH = path.join(DATA_DIR, 'platform-db.json');
@@ -1059,12 +1062,16 @@ function createInitialDb() {
 }
 
 function saveDb(data) {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const tmpPath = `${DB_PATH}.tmp`;
+    fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf8');
+    fs.renameSync(tmpPath, DB_PATH);
+  } catch (err) {
+    console.warn('Warning: could not persist database to disk:', err?.message || err);
   }
-  const tmpPath = `${DB_PATH}.tmp`;
-  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf8');
-  fs.renameSync(tmpPath, DB_PATH);
 }
 
 function loadDb() {
@@ -1072,9 +1079,18 @@ function loadDb() {
     if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
     if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
     if (!fs.existsSync(DB_PATH)) {
-      const initial = createInitialDb();
-      saveDb(initial);
-      return initial;
+      if (IS_VERCEL && fs.existsSync(SEED_DB_PATH)) {
+        try {
+          fs.copyFileSync(SEED_DB_PATH, DB_PATH);
+        } catch (copyErr) {
+          console.warn('Warning: could not copy seed DB to /tmp:', copyErr?.message || copyErr);
+        }
+      }
+      if (!fs.existsSync(DB_PATH)) {
+        const initial = createInitialDb();
+        saveDb(initial);
+        return initial;
+      }
     }
     const raw = fs.readFileSync(DB_PATH, 'utf8');
     const parsed = JSON.parse(raw);
@@ -1353,6 +1369,7 @@ function requireRole(roles) {
 }
 
 const app = express();
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '28mb' }));
 
 // Serve uploaded PDFs, images, and local videos safely
@@ -2248,22 +2265,79 @@ app.get('/api/monitor/export.csv', requireAuth, requireRole(['monitor', 'admin']
   res.send('\uFEFF' + rows.join('\n'));
 });
 
-// Python 3 + SQLite3 relational report bridge
+function buildJsSqlReport() {
+  const visibleLessons = [...db.lessons]
+    .filter((l) => !l.hidden)
+    .sort((a, b) => (a.order ?? 1) - (b.order ?? 1));
+
+  const lessonStats = visibleLessons.map((l) => {
+    const vpRows = db.videoProgress.filter((vp) => vp.lessonId === l.id);
+    const qaRows = db.quizAttempts.filter((qa) => qa.lessonId === l.id);
+
+    const viewersCount = new Set(vpRows.map((vp) => vp.userId)).size;
+    const videosCompleted = new Set(vpRows.filter((vp) => vp.completed).map((vp) => vp.userId)).size;
+    const quizzesPassed = new Set(qaRows.filter((qa) => qa.passed).map((qa) => qa.userId)).size;
+
+    const avgScorePercent =
+      qaRows.length > 0
+        ? Math.round((qaRows.reduce((sum, qa) => sum + Number(qa.scorePercent || 0), 0) / qaRows.length) * 10) / 10
+        : null;
+    const avgQuizSeconds =
+      qaRows.length > 0
+        ? Math.round(qaRows.reduce((sum, qa) => sum + Number(qa.durationSeconds || 0), 0) / qaRows.length)
+        : null;
+
+    return {
+      lesson_id: l.id,
+      lecture_number: l.lectureNumber ?? 1,
+      title_ar: l.title?.ar || '',
+      viewers_count: viewersCount,
+      videos_completed: videosCompleted,
+      quizzes_passed: quizzesPassed,
+      avg_score_percent: avgScorePercent,
+      avg_quiz_seconds: avgQuizSeconds,
+    };
+  });
+
+  const roleBreakdown = {};
+  for (const u of db.users) {
+    roleBreakdown[u.role] = (roleBreakdown[u.role] || 0) + 1;
+  }
+
+  return {
+    engine: 'JavaScript Analytics Fallback (Serverless)',
+    databaseFile: IS_VERCEL ? '/tmp/miraj-data/platform-db.json' : 'data/platform-db.json',
+    totalEvents: db.activityLogs.length,
+    roleBreakdown,
+    lessonStats,
+    sync: {
+      synced: false,
+      databasePath: IS_VERCEL ? '/tmp/miraj-data/platform-db.json' : 'data/platform-db.json',
+      mode: 'serverless-js-fallback',
+    },
+  };
+}
+
+// Python 3 + SQLite3 relational report bridge (with pure-JS fallback on serverless hosts)
 app.get('/api/monitor/sql-report', requireAuth, requireRole(['monitor', 'admin']), (_req, res) => {
+  if (IS_VERCEL) {
+    res.json(buildJsSqlReport());
+    return;
+  }
   const scriptPath = path.resolve(__dirname, 'backend', 'python_sql_bridge.py');
   execFile(
     'python3',
     [scriptPath, 'report'],
     { timeout: 10000, maxBuffer: 1024 * 1024, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } },
-    (err, stdout, stderr) => {
+    (err, stdout) => {
       if (err) {
-        res.status(500).json({ error: stderr || err.message || 'Python SQL bridge failed' });
+        res.json(buildJsSqlReport());
         return;
       }
       try {
         res.json(JSON.parse(stdout));
       } catch {
-        res.status(500).json({ error: 'Invalid JSON output from Python SQL bridge' });
+        res.json(buildJsSqlReport());
       }
     }
   );
@@ -2295,9 +2369,15 @@ app.post('/api/editor/upload', requireAuth, requireRole(['editor', 'admin']), (r
     return;
   }
 
-  if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
   const storedName = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${rule.ext}`;
-  fs.writeFileSync(path.join(UPLOADS_DIR, storedName), buffer);
+  try {
+    if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+    fs.writeFileSync(path.join(UPLOADS_DIR, storedName), buffer);
+  } catch (err) {
+    console.error('Upload write failed:', err?.message || err);
+    res.status(500).json({ error: 'تعذر حفظ الملف على الخادم حالياً.' });
+    return;
+  }
 
   res.status(201).json({
     file: {
@@ -2955,7 +3035,11 @@ async function startServer() {
   });
 }
 
-startServer().catch((err) => {
-  console.error('Server failed to start:', err);
-  process.exit(1);
-});
+export default app;
+
+if (!IS_VERCEL) {
+  startServer().catch((err) => {
+    console.error('Server failed to start:', err);
+    process.exit(1);
+  });
+}
