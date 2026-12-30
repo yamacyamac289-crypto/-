@@ -641,8 +641,8 @@ export function AdminView({ lang, currentUserId, onSettingsUpdated }) {
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   {lang === 'ar'
-                    ? 'يمكنك تعديل كلمة مرور المدير ومعدل المحتوى ومراقب الطلاب في أي وقت. تُحفظ مشفّرة على الخادم فقط.'
-                    : 'Update Admin, Editor, and Monitor passcodes anytime. Stored hashed on the server.'}
+                    ? 'كلمات المرور الحالية محفوظة ومفعّلة وتُحفظ مشفّرة على الخادم؛ تبقى الحقول فارغة للخصوصية، ولن تتغير أي كلمة مرور إلا إذا كتبت قيمة جديدة ثم حفظت.'
+                    : 'Current passcodes remain saved and active (hashed on the server). Fields stay blank for security and only change when you enter a new value.'}
                 </p>
               </div>
               <button

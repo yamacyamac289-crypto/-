@@ -520,7 +520,7 @@ export function AuthView({
                   <div className="space-y-4">
                     <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2.5">
                       {lang === 'ar'
-                        ? 'دخول فريق المراقبة وتعديل المحتوى والإدارة: يمكن لأكثر من 50 شخصاً الدخول في نفس الوقت بكلمة مرور الصلاحية.'
+                        ? 'دخول الصلاحيات (مراقب الطلاب، معدل المحتوى، المدير العام): أدخل كلمة مرور الصلاحية هنا. يدعم أكثر من 50 جلسة في نفس الوقت.'
                         : 'Shared role login for Student Monitors, Content Editors, and Admins. Supports 50+ simultaneous sessions.'}
                     </p>
                     <div>
@@ -541,9 +541,12 @@ export function AuthView({
                       </label>
                       <div className="relative">
                         <input
+                          key="staff-passcode"
+                          name="staffPasscode"
                           type={showPass ? 'text' : 'password'}
                           dir="ltr"
                           required
+                          autoComplete="off"
                           value={staffPasscode}
                           onChange={(e) => setStaffPasscode(e.target.value)}
                           placeholder="•••••"

@@ -77,8 +77,17 @@ function createDefaultRolePasscodes() {
   };
 }
 
+function normalizePasscodeDigits(raw) {
+  if (typeof raw !== 'string') return '';
+  return raw
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\u061C\uFEFF]/g, '')
+    .trim()
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+}
+
 function verifyRolePasscode(passcode) {
-  const trimmed = typeof passcode === 'string' ? passcode.trim() : '';
+  const trimmed = normalizePasscodeDigits(passcode);
   if (!trimmed) return null;
 
   // Allow explicit environment variable overrides to take precedence
@@ -1545,6 +1554,12 @@ app.post('/api/auth/login', (req, res) => {
     if (!user || user.role === 'student') {
       const approved = findApprovedStudent({ code: normCode });
       if (requireApproved && !approved) {
+        if (verifyRolePasscode(rawIdentifier)) {
+          res.status(400).json({
+            error: 'كلمة مرور الصلاحية تُستخدم من تبويب «إدارة ومراقبة» وليس من تبويب كود الطالب.',
+          });
+          return;
+        }
         res.status(403).json({
           error: 'هذا الكود غير مسجل في شيت الأكواد المعتمد. المنصة مغلقة لغير حاملي الأكواد المعتمدة.',
         });
@@ -2697,7 +2712,7 @@ app.put('/api/admin/role-passcodes', requireAuth, requireRole(['admin']), (req, 
   }
   const updates = [];
   for (const role of ['monitor', 'editor', 'admin']) {
-    const val = typeof req.body?.[role] === 'string' ? req.body[role].trim() : '';
+    const val = normalizePasscodeDigits(typeof req.body?.[role] === 'string' ? req.body[role] : '');
     if (val) {
       if (val.length < 3) {
         res.status(400).json({ error: `كلمة مرور صلاحية (${role}) يجب ألا تقل عن 3 أحرف أو أرقام.` });
