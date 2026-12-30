@@ -12,6 +12,7 @@ export function ApprovedStudentsPanel({ lang, triggerOpenNonce = 0 }) {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [detectedCols, setDetectedCols] = useState(null);
   const [skippedRows, setSkippedRows] = useState([]);
   const [newCode, setNewCode] = useState('');
   const [newEmail, setNewEmail] = useState('');
@@ -43,6 +44,7 @@ export function ApprovedStudentsPanel({ lang, triggerOpenNonce = 0 }) {
     if (!file) return;
     setUploading(true);
     setNotice(null);
+    setDetectedCols(null);
     setSkippedRows([]);
     try {
       const dataBase64 = await readFileAsBase64(file);
@@ -54,6 +56,7 @@ export function ApprovedStudentsPanel({ lang, triggerOpenNonce = 0 }) {
           dataBase64,
         }),
       });
+      setDetectedCols(res.detectedColumns || null);
       setNotice({
         kind: 'ok',
         text:
@@ -103,15 +106,27 @@ export function ApprovedStudentsPanel({ lang, triggerOpenNonce = 0 }) {
 
   const handleAddSingle = async (e) => {
     e.preventDefault();
-    if (!newCode.trim() || !newEmail.trim()) return;
+    const cleanedCode = newCode
+      .trim()
+      .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+      .toUpperCase();
+    const cleanedEmail = newEmail.trim().toLowerCase();
+    if (!cleanedCode || !cleanedEmail) {
+      setNotice({
+        kind: 'error',
+        text: lang === 'ar' ? 'يرجى إدخال كود الطالب والبريد الإلكتروني.' : 'Code and email are required.',
+      });
+      return;
+    }
     setSaving(true);
     setNotice(null);
     try {
       await apiFetch('/api/editor/approved-students', {
         method: 'POST',
         body: JSON.stringify({
-          code: newCode.trim().toUpperCase(),
-          email: newEmail.trim().toLowerCase(),
+          code: cleanedCode,
+          email: cleanedEmail,
           name: newName.trim(),
         }),
       });
@@ -299,6 +314,26 @@ export function ApprovedStudentsPanel({ lang, triggerOpenNonce = 0 }) {
             }`}
           >
             {notice.text}
+          </div>
+        )}
+
+        {detectedCols && (
+          <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/50 px-4 py-2.5 text-xs text-slate-700 dark:text-slate-300 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="font-semibold text-teal-700 dark:text-teal-400">
+              {lang === 'ar' ? 'تم التعرّف تلقائياً على الأعمدة:' : 'Auto-detected columns:'}
+            </span>
+            {detectedCols.nameColumn && (
+              <span>{lang === 'ar' ? `الاسم: «${detectedCols.nameColumn}»` : `Name: ${detectedCols.nameColumn}`}</span>
+            )}
+            {detectedCols.codeColumn && (
+              <span>{lang === 'ar' ? `الكود: «${detectedCols.codeColumn}»` : `Code: ${detectedCols.codeColumn}`}</span>
+            )}
+            {detectedCols.emailColumn && (
+              <span>{lang === 'ar' ? `البريد: «${detectedCols.emailColumn}»` : `Email: ${detectedCols.emailColumn}`}</span>
+            )}
+            {detectedCols.passwordColumn && (
+              <span>{lang === 'ar' ? `كلمة السر: «${detectedCols.passwordColumn}»` : `Password: ${detectedCols.passwordColumn}`}</span>
+            )}
           </div>
         )}
 

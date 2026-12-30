@@ -201,30 +201,43 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
   };
 
   const toggleHideCat = async (cat) => {
-    await apiFetch(`/api/editor/categories/${cat.id}`, {
-      method: 'PUT',
-      body: JSON.stringify({ hidden: !cat.hidden }),
-    });
-    await onCurriculumChanged();
+    try {
+      await apiFetch(`/api/editor/categories/${cat.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ hidden: !cat.hidden }),
+      });
+      await onCurriculumChanged();
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : 'Update failed');
+    }
   };
 
   const toggleHideLesson = async (lesson) => {
-    await apiFetch(`/api/editor/lessons/${lesson.id}`, {
-      method: 'PUT',
-      body: JSON.stringify({ hidden: !lesson.hidden }),
-    });
-    await onCurriculumChanged();
+    try {
+      await apiFetch(`/api/editor/lessons/${lesson.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ hidden: !lesson.hidden }),
+      });
+      await onCurriculumChanged();
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : 'Update failed');
+    }
   };
 
   const executeDelete = async () => {
     if (!confirmDelete) return;
-    if (confirmDelete.kind === 'cat') {
-      await apiFetch(`/api/editor/categories/${confirmDelete.id}`, { method: 'DELETE' });
-    } else {
-      await apiFetch(`/api/editor/lessons/${confirmDelete.id}`, { method: 'DELETE' });
+    try {
+      if (confirmDelete.kind === 'cat') {
+        await apiFetch(`/api/editor/categories/${confirmDelete.id}`, { method: 'DELETE' });
+      } else {
+        await apiFetch(`/api/editor/lessons/${confirmDelete.id}`, { method: 'DELETE' });
+      }
+      setConfirmDelete(null);
+      await onCurriculumChanged();
+    } catch (err) {
+      setConfirmDelete(null);
+      setNotice(err instanceof Error ? err.message : 'Delete failed');
     }
-    setConfirmDelete(null);
-    await onCurriculumChanged();
   };
 
   const addQuestion = (type) => {

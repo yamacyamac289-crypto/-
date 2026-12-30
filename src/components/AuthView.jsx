@@ -37,6 +37,7 @@ export function AuthView({
   theme,
   direction,
   settings,
+  sessionNotice,
   onChangeLang,
   onToggleTheme,
   onChangeDirection,
@@ -413,6 +414,11 @@ export function AuthView({
               </div>
 
               <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                {sessionNotice && !error && (
+                  <p className="text-sm text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-lg px-3.5 py-2.5">
+                    {sessionNotice}
+                  </p>
+                )}
                 {mode === 'register' && (
                   <>
                     <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2.5">

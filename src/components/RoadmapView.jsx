@@ -1,6 +1,21 @@
-import { CheckCircle2, Clock, Lock, Paperclip, PlayCircle } from 'lucide-react';
+import { CheckCircle2, Clock, History, Lock, Paperclip, PlayCircle } from 'lucide-react';
 import { formatSeconds, pickText, t } from '../i18n.js';
 import { pickBrandingText } from '../utils/theme.js';
+
+function getSavedSeconds(cached, vp) {
+  const localSec = Number(cached?.currentTime);
+  const serverSec = Number(vp?.lastSeconds);
+  const localValid = Number.isFinite(localSec) && localSec > 0;
+  const serverValid = Number.isFinite(serverSec) && serverSec > 0;
+  if (localValid && serverValid) {
+    const localTs = cached?.updatedAt ? new Date(cached.updatedAt).getTime() : 0;
+    const serverTs = vp?.lastWatchedAt ? new Date(vp.lastWatchedAt).getTime() : 0;
+    return localTs >= serverTs ? localSec : serverSec;
+  }
+  if (localValid) return localSec;
+  if (serverValid) return serverSec;
+  return 0;
+}
 
 export function RoadmapView({
   lang,
@@ -11,6 +26,7 @@ export function RoadmapView({
   quizAttempts,
   unlockMap,
   videoCache,
+  lastLessonId,
   onOpenLesson,
 }) {
   const visibleCategories = categories.filter((c) => !c.hidden);
@@ -22,6 +38,30 @@ export function RoadmapView({
   const completedCount = visibleLessons.filter((l) => completedLessonIds.has(l.id)).length;
   const totalCount = visibleLessons.length;
   const overallPercent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+  // Pick best lesson to offer "Continue where you left off"
+  const resumeCandidate = (() => {
+    const withPos = visibleLessons
+      .filter((l) => Boolean(unlockMap[l.id]))
+      .map((l) => {
+        const vp = videoProgress.find((p) => p.lessonId === l.id);
+        const cached = videoCache[l.id];
+        const savedSec = getSavedSeconds(cached, vp);
+        const updatedAt = Math.max(
+          cached?.updatedAt ? new Date(cached.updatedAt).getTime() : 0,
+          vp?.lastWatchedAt ? new Date(vp.lastWatchedAt).getTime() : 0
+        );
+        return { lesson: l, vp, savedSec, updatedAt };
+      })
+      .filter((x) => x.savedSec > 2);
+
+    if (withPos.length === 0) return null;
+    if (lastLessonId) {
+      const match = withPos.find((x) => x.lesson.id === lastLessonId);
+      if (match) return match;
+    }
+    return withPos.sort((a, b) => b.updatedAt - a.updatedAt)[0];
+  })();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-12">
@@ -55,6 +95,42 @@ export function RoadmapView({
           </p>
         </div>
       </section>
+
+      {resumeCandidate && (
+        <section className="rounded-2xl border border-teal-200 dark:border-teal-900/70 bg-teal-50/70 dark:bg-teal-950/25 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-800 dark:text-teal-300">
+              <History className="w-4 h-4" />
+              <span>
+                {lang === 'en'
+                  ? 'Continue where you left off'
+                  : lang === 'es'
+                    ? 'Continúa donde lo dejaste'
+                    : 'متابعة آخر درس توقفت عنده'}
+              </span>
+            </div>
+            <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white truncate">
+              {pickText(resumeCandidate.lesson.title, lang)}
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-300 font-mono tabular-nums">
+              {t(lang, 'resumeAt')} {formatSeconds(resumeCandidate.savedSec)} /{' '}
+              {formatSeconds(resumeCandidate.vp?.durationSeconds || resumeCandidate.lesson.durationSeconds)}
+              {resumeCandidate.vp?.percent ? ` · ${resumeCandidate.vp.percent}%` : ''}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenLesson(resumeCandidate.lesson.id)}
+            className="px-5 py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold whitespace-nowrap cursor-pointer shrink-0"
+          >
+            {lang === 'en'
+              ? `Resume at ${formatSeconds(resumeCandidate.savedSec)}`
+              : lang === 'es'
+                ? `Reanudar en ${formatSeconds(resumeCandidate.savedSec)}`
+                : `استكمال من ${formatSeconds(resumeCandidate.savedSec)}`}
+          </button>
+        </section>
+      )}
 
       <div className="space-y-14">
         {visibleCategories.map((category, catIdx) => {
@@ -94,6 +170,7 @@ export function RoadmapView({
                     const isCompleted = completedLessonIds.has(lesson.id);
                     const vp = videoProgress.find((p) => p.lessonId === lesson.id);
                     const cached = videoCache[lesson.id];
+                    const savedSec = getSavedSeconds(cached, vp);
                     const bestAttempt = quizAttempts
                       .filter((a) => a.lessonId === lesson.id)
                       .sort((a, b) => b.scorePercent - a.scorePercent)[0];
@@ -163,11 +240,11 @@ export function RoadmapView({
                                 <span>
                                   {t(lang, 'watchedPercent')}: {watchedPct}%
                                 </span>
-                                {cached && cached.currentTime > 2 && !isCompleted && (
+                                {savedSec > 2 && (
                                   <>
                                     <span aria-hidden="true">·</span>
                                     <span className="text-teal-700 dark:text-teal-400 font-medium">
-                                      {t(lang, 'resumeAt')} {formatSeconds(cached.currentTime)}
+                                      {t(lang, 'resumeAt')} {formatSeconds(savedSec)}
                                     </span>
                                   </>
                                 )}
@@ -206,7 +283,7 @@ export function RoadmapView({
                                 ? t(lang, 'statusLocked')
                                 : isCompleted
                                   ? t(lang, 'reviewLesson')
-                                  : watchedPct > 0
+                                  : watchedPct > 0 || savedSec > 2
                                     ? t(lang, 'continueLesson')
                                     : t(lang, 'startLesson')}
                             </button>

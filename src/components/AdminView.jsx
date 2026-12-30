@@ -113,16 +113,24 @@ export function AdminView({ lang, currentUserId, onSettingsUpdated }) {
   };
 
   const handleUpdateUser = async (user, patch) => {
-    await apiFetch(`/api/admin/users/${user.id}`, {
-      method: 'PUT',
-      body: JSON.stringify(patch),
-    });
-    await loadAll();
+    try {
+      await apiFetch(`/api/admin/users/${user.id}`, {
+        method: 'PUT',
+        body: JSON.stringify(patch),
+      });
+      await loadAll();
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : 'Update failed');
+    }
   };
 
   const handleDeleteUser = async (id) => {
-    await apiFetch(`/api/admin/users/${id}`, { method: 'DELETE' });
-    await loadAll();
+    try {
+      await apiFetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+      await loadAll();
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : 'Delete failed');
+    }
   };
 
   const handleSaveSheets = async () => {

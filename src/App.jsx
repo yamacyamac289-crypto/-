@@ -8,8 +8,12 @@ import {
   savePreferences,
   saveToken,
 } from './utils/storage.js';
-import { apiFetch } from './utils/api.js';
+import { apiFetch, setUnauthorizedHandler } from './utils/api.js';
 import { applyBrandingToDocument, pickBrandingText } from './utils/theme.js';
+import {
+  clearAllCachedVideosFromBrowser,
+  removeCachedVideoFromBrowser,
+} from './utils/videoCache.js';
 import { Navbar } from './components/Navbar.jsx';
 import { AuthView } from './components/AuthView.jsx';
 import { RoadmapView } from './components/RoadmapView.jsx';
@@ -24,6 +28,7 @@ export default function App() {
   const [prefs, setPrefs] = useState(() => loadPreferences());
   const [user, setUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
+  const [sessionNotice, setSessionNotice] = useState('');
   const [activePage, setActivePage] = useState('lessons');
   const [activeLessonId, setActiveLessonId] = useState(null);
   const [inQuizMode, setInQuizMode] = useState(false);
@@ -52,6 +57,17 @@ export default function App() {
   useEffect(() => {
     applyBrandingToDocument(settings, prefs.language);
   }, [settings, prefs.language]);
+
+  useEffect(() => {
+    setUnauthorizedHandler((msg) => {
+      saveToken(null);
+      setUser(null);
+      setActiveLessonId(null);
+      setInQuizMode(false);
+      setSessionNotice(msg || (prefs.language === 'ar' ? 'انتهت صلاحية الجلسة، يرجى إعادة تسجيل الدخول.' : 'Session expired. Please sign in again.'));
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [prefs.language]);
 
   useEffect(() => {
     let active = true;
@@ -113,6 +129,7 @@ export default function App() {
 
   const handleAuthenticated = async (token, nextUser, persist = true) => {
     saveToken(token, persist);
+    setSessionNotice('');
     setUser(nextUser);
     setActivePage('lessons');
     setActiveLessonId(null);
@@ -165,7 +182,12 @@ export default function App() {
     removeVideoCache(lessonId);
     if (!lessonId) {
       setVideoCache({});
+      void clearAllCachedVideosFromBrowser();
     } else {
+      const targetLesson = lessons.find((l) => l.id === lessonId);
+      if (targetLesson?.videoUrl) {
+        void removeCachedVideoFromBrowser(targetLesson.videoUrl);
+      }
       setVideoCache((prev) => {
         const next = { ...prev };
         delete next[lessonId];
@@ -193,6 +215,7 @@ export default function App() {
         theme={prefs.theme}
         direction={prefs.direction}
         settings={settings}
+        sessionNotice={sessionNotice}
         onChangeLang={(language) =>
           updatePrefs({ language, direction: language === 'ar' ? 'rtl' : 'ltr' })
         }
@@ -271,6 +294,7 @@ export default function App() {
             quizAttempts={quizAttempts}
             unlockMap={unlockMap}
             videoCache={videoCache}
+            lastLessonId={prefs.lastLessonId}
             onOpenLesson={handleOpenLesson}
           />
         )}

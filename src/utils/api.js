@@ -7,6 +7,22 @@ export class ApiError extends Error {
   }
 }
 
+let unauthorizedHandler = null;
+
+export function setUnauthorizedHandler(fn) {
+  unauthorizedHandler = typeof fn === 'function' ? fn : null;
+}
+
+function isAuthEntryRoute(url) {
+  return (
+    typeof url === 'string' &&
+    (url.includes('/api/auth/login') ||
+      url.includes('/api/auth/staff-login') ||
+      url.includes('/api/auth/register') ||
+      url.includes('/api/auth/google'))
+  );
+}
+
 export async function apiFetch(url, options = {}) {
   const token = loadToken();
   const headers = new Headers(options.headers || {});
@@ -28,6 +44,9 @@ export async function apiFetch(url, options = {}) {
   }
   if (!res.ok) {
     const msg = typeof data.error === 'string' ? data.error : `Request failed (${res.status})`;
+    if (res.status === 401 && !isAuthEntryRoute(url) && unauthorizedHandler) {
+      unauthorizedHandler(msg);
+    }
     throw new ApiError(msg, res.status);
   }
   return data;
@@ -39,7 +58,17 @@ export async function downloadAuthenticatedCsv(url, filename) {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   if (!res.ok) {
-    throw new ApiError(`Export failed (${res.status})`, res.status);
+    let msg = `Export failed (${res.status})`;
+    try {
+      const errJson = await res.json();
+      if (typeof errJson?.error === 'string') msg = errJson.error;
+    } catch {
+      // Keep default status message
+    }
+    if (res.status === 401 && unauthorizedHandler) {
+      unauthorizedHandler(msg);
+    }
+    throw new ApiError(msg, res.status);
   }
   const blob = await res.blob();
   const objUrl = URL.createObjectURL(blob);

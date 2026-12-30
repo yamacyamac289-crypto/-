@@ -63,7 +63,14 @@ function isValidEmail(email) {
 
 function normalizeCode(raw) {
   if (typeof raw !== 'string') return '';
-  return raw.trim().replace(/\s+/g, '-').toUpperCase().slice(0, 48);
+  return raw
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\u061C\uFEFF]/g, '')
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .trim()
+    .replace(/\s+/g, '-')
+    .toUpperCase()
+    .slice(0, 48);
 }
 
 function createDefaultRolePasscodes() {
@@ -116,71 +123,333 @@ function verifyRolePasscode(passcode) {
   return null;
 }
 
+function stripBidi(raw) {
+  return String(raw ?? '')
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\u061C\uFEFF]/g, '')
+    .trim();
+}
+
+function toAsciiDigits(raw) {
+  return stripBidi(raw)
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+}
+
 function normalizeHeaderKey(raw) {
-  return String(raw || '')
-    .trim()
+  return toAsciiDigits(raw)
     .toLowerCase()
     .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
     .replace(/[أإآ]/g, 'ا')
     .replace(/ة/g, 'ه')
     .replace(/ى/g, 'ي')
-    .replace(/[_\-\s]+/g, ' ');
+    .replace(/[_\-./\\:()\[\]{}#]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
-function extractColumn(row, candidates) {
-  const normalizedKeys = new Map();
-  for (const key of Object.keys(row || {})) {
-    normalizedKeys.set(normalizeHeaderKey(key), row[key]);
+function extractEmailFromCell(raw) {
+  let str = stripBidi(raw).replace(/^mailto:/i, '').trim();
+  if (!str) return '';
+  // Extract email inside angle brackets like "Sara Hani <sara@gmail.com>" or embedded in text
+  const match = str.match(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/);
+  if (!match) return '';
+  const candidate = normalizeEmail(match[0]);
+  return isValidEmail(candidate) ? candidate : '';
+}
+
+function extractCodeFromCell(raw) {
+  let str = toAsciiDigits(raw);
+  if (!str) return '';
+  // Strip accidental Excel float suffix like "1212.0"
+  if (/^\d+\.0+$/.test(str)) str = str.replace(/\.0+$/, '');
+  const code = normalizeCode(str);
+  return code;
+}
+
+function looksLikeCodeValue(raw) {
+  const str = toAsciiDigits(raw);
+  if (!str || str.includes('@')) return false;
+  if (/^\d+\.0+$/.test(str)) return true;
+  // Exclude long mobile phone numbers only during blind guessing unless header says code
+  if (/^(\+?\d{11,15})$/.test(str.replace(/[\s\-()]/g, ''))) return false;
+  // Short-to-medium alphanumeric / numeric / hyphen / underscore codes (e.g. 12, 1212, STU-1001, A-25)
+  if (/^[A-Za-z0-9][A-Za-z0-9\-_]{0,39}$/.test(str)) {
+    // Pure short English word like "male", "active", "yes", "no", "pass", "ok" shouldn't beat real codes
+    if (/^(yes|no|true|false|ok|male|female|active|pending|done|pass|fail|student|admin|test|note|notes|group|class)$/i.test(str)) {
+      return false;
+    }
+    return true;
   }
-  for (const cand of candidates) {
-    const norm = normalizeHeaderKey(cand);
-    if (normalizedKeys.has(norm)) {
-      const val = normalizedKeys.get(norm);
-      if (val !== undefined && val !== null && String(val).trim() !== '') {
-        return String(val).trim();
+  return false;
+}
+
+function looksLikeNameValue(raw) {
+  const str = stripBidi(raw);
+  if (!str || str.length < 2 || str.length > 100) return false;
+  if (str.includes('@') || /^https?:\/\//i.test(str)) return false;
+  // Reject pure numbers or code-like tokens
+  const ascii = toAsciiDigits(str);
+  if (/^[0-9\s\-_./+()]+$/.test(ascii)) return false;
+  if (/^[A-Za-z0-9\-_]+$/.test(ascii) && /\d/.test(ascii)) return false;
+  // Must contain Arabic or Latin letters
+  if (!/[\u0600-\u06FFa-zA-Z]/.test(str)) return false;
+  if (/^(yes|no|true|false|ok|male|female|active|pending|done|pass|fail|ذكر|انثى|أنثى|نشط|مفعل|مفعل|نعم|لا|ناجح|راسب|طالب|طالبة|ممتاز|جيد)$/i.test(str)) {
+    return false;
+  }
+  return true;
+}
+
+function scoreHeaderRole(rawHeader) {
+  const h = normalizeHeaderKey(rawHeader);
+  if (!h) return { email: 0, code: 0, name: 0, password: 0 };
+
+  const scores = { email: 0, code: 0, name: 0, password: 0 };
+
+  // Email keywords
+  const exactEmail = ['email', 'e mail', 'mail', 'gmail', 'correo', 'ايميل', 'الايميل', 'اميل', 'ميل', 'بريد', 'البريد', 'البريد الالكتروني', 'بريد الكتروني', 'بريد الطالب', 'ايميل الطالب', 'جيميل'];
+  const partialEmail = ['email', 'mail', 'gmail', 'correo', 'ايميل', 'اميل', 'بريد', 'جيميل', 'الكتروني', 'إلكتروني'];
+  if (exactEmail.includes(h)) scores.email += 100;
+  else if (partialEmail.some((k) => h.includes(k))) scores.email += 65;
+
+  // Code keywords
+  const exactCode = ['code', 'access code', 'accesscode', 'student code', 'studentcode', 'user id', 'userid', 'student id', 'studentid', 'id', 'codigo', 'roll', 'roll no', 'كود', 'الكود', 'كود الطالب', 'كود الدخول', 'كود المتعلم', 'الرمز', 'رمز', 'رمز الدخول', 'رقم الطالب', 'رقم القيد', 'الرقم الجامعي', 'رقم تعريفي', 'معرف', 'المعرف', 'الرقم', 'رقم'];
+  const partialCode = ['code', 'codigo', 'roll', 'uid', 'كود', 'رمز', 'معرف', 'قيد', 'اكواد', 'أكواد', 'id', 'رقم'];
+  const ignoreAsCode = ['تليفون', 'هاتف', 'موبايل', 'جوال', 'واتس', 'phone', 'mobile', 'tel', 'whatsapp', 'مسلسل', 'م', 'no'];
+  if (ignoreAsCode.some((k) => h === k || (k.length > 2 && h.includes(k)))) {
+    scores.code -= 40;
+  } else if (exactCode.includes(h)) {
+    scores.code += 100;
+  } else if (partialCode.some((k) => h.includes(k))) {
+    scores.code += 60;
+  }
+
+  // Name keywords
+  const exactName = ['name', 'full name', 'fullname', 'student name', 'studentname', 'nombre', 'الاسم', 'اسم', 'اسم الطالب', 'الاسم الكامل', 'الاسم بالكامل', 'الاسم رباعي', 'الاسم ثلاثي', 'اسم المتعلم', 'الاسم الثنائي', 'اسم العضو', 'اسم المشارك', 'اسم الشخص'];
+  const partialName = ['name', 'nombre', 'اسم', 'الاسم', 'رباعي', 'ثلاثي', 'متعلم', 'طالب', 'مشارك'];
+  const notName = ['ايميل', 'بريد', 'email', 'mail', 'كود', 'code', 'id', 'مستخدم', 'username', 'ملف', 'file'];
+  if (exactName.includes(h)) {
+    scores.name += 100;
+  } else if (partialName.some((k) => h.includes(k)) && !notName.some((k) => h.includes(k))) {
+    scores.name += 60;
+  }
+
+  // Password keywords
+  const exactPass = ['password', 'pass', 'pwd', 'passcode', 'clave', 'باسورد', 'الباسورد', 'كلمه السر', 'كلمة السر', 'كلمه المرور', 'كلمة المرور', 'الرقم السري', 'رقم سري'];
+  const partialPass = ['password', 'passcode', 'pwd', 'باسورد', 'السر', 'المرور', 'سري', 'clave'];
+  if (exactPass.includes(h)) scores.password += 100;
+  else if (partialPass.some((k) => h.includes(k))) scores.password += 65;
+
+  return scores;
+}
+
+function parseSingleMatrix(matrix, sheetLabel) {
+  const cleanMatrix = (Array.isArray(matrix) ? matrix : [])
+    .map((r) => (Array.isArray(r) ? r.map((c) => stripBidi(c)) : []))
+    .filter((r) => r.some((c) => c !== ''));
+
+  if (cleanMatrix.length === 0) {
+    return { rows: [], skipped: [], detectedColumns: null };
+  }
+
+  // Determine maximum column count across rows
+  let colCount = 0;
+  for (const r of cleanMatrix) {
+    if (r.length > colCount) colCount = r.length;
+  }
+
+  // 1. Find header row within first 10 non-empty rows (if any!)
+  let headerRowIdx = -1;
+  let bestHeaderScore = 0;
+  const searchLimit = Math.min(10, cleanMatrix.length);
+  for (let ri = 0; ri < searchLimit; ri += 1) {
+    const row = cleanMatrix[ri];
+    // Skip rows that already look like student data containing an email address
+    const emailCellsInRow = row.filter((c) => Boolean(extractEmailFromCell(c))).length;
+    if (emailCellsInRow > 0) continue;
+
+    let rowScore = 0;
+    let matchedRoles = 0;
+    for (let ci = 0; ci < row.length; ci += 1) {
+      const s = scoreHeaderRole(row[ci]);
+      const best = Math.max(s.email, s.code, s.name, s.password);
+      if (best >= 60) {
+        rowScore += best;
+        matchedRoles += 1;
       }
     }
+    if (matchedRoles >= 2 && rowScore > bestHeaderScore) {
+      bestHeaderScore = rowScore;
+      headerRowIdx = ri;
+    }
   }
-  return '';
-}
 
-function parseApprovedSpreadsheetRows(buffer, fallbackName = 'Excel Sheet') {
-  const workbook = XLSX.read(buffer, { type: 'buffer', codepage: 65001 });
-  const firstSheetName = workbook.SheetNames[0];
-  if (!firstSheetName) {
-    return { rows: [], skipped: [{ row: 1, reason: 'الملف لا يحتوي على أي ورقة عمل.' }] };
+  const headerRow = headerRowIdx >= 0 ? cleanMatrix[headerRowIdx] : [];
+  const dataStartIdx = headerRowIdx >= 0 ? headerRowIdx + 1 : 0;
+  const dataRows = cleanMatrix.slice(dataStartIdx);
+
+  if (dataRows.length === 0) {
+    return { rows: [], skipped: [{ row: 1, reason: 'الشيت يحتوي على عناوين فقط دون صفوف بيانات.' }], detectedColumns: null };
   }
-  const sheet = workbook.Sheets[firstSheetName];
-  const jsonRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
 
-  const codeHeaders = ['code', 'access code', 'accesscode', 'student code', 'studentcode', 'id', 'كود', 'الكود', 'كود الطالب', 'رمز', 'رمز الدخول', 'رقم الطالب', 'الرقم'];
-  const emailHeaders = ['email', 'mail', 'e mail', 'student email', 'ايميل', 'الايميل', 'بريد', 'البريد', 'البريد الالكتروني', 'بريد الكتروني', 'بريد الطالب'];
-  const nameHeaders = ['name', 'full name', 'fullname', 'student name', 'studentname', 'اسم', 'الاسم', 'اسم الطالب', 'الاسم الكامل'];
-  const passwordHeaders = ['password', 'pass', 'pwd', 'passcode', 'باسورد', 'الباسورد', 'كلمه السر', 'كلمة السر', 'كلمه المرور', 'كلمة المرور'];
+  // 2. Score every column using BOTH header name AND actual cell contents!
+  const colProfiles = Array.from({ length: colCount }, (_, ci) => {
+    const header = headerRowIdx >= 0 ? headerRow[ci] || '' : '';
+    const hScore = scoreHeaderRole(header);
+    const values = dataRows.map((r) => r[ci] || '').filter(Boolean);
+    const total = Math.max(1, values.length);
+
+    let emailHits = 0;
+    let codeHits = 0;
+    let nameHits = 0;
+    let multiWordNameHits = 0;
+    let serialCounterHits = 0;
+    let numericValues = [];
+
+    values.forEach((v, idx) => {
+      if (extractEmailFromCell(v)) emailHits += 1;
+      if (looksLikeCodeValue(v)) codeHits += 1;
+      if (looksLikeNameValue(v)) {
+        nameHits += 1;
+        if (v.split(/\s+/).length >= 2) multiWordNameHits += 1;
+      }
+      const ascii = toAsciiDigits(v).replace(/\.0+$/, '');
+      if (/^\d+$/.test(ascii)) {
+        const num = Number(ascii);
+        numericValues.push(num);
+        if (num === idx + 1) serialCounterHits += 1;
+      }
+    });
+
+    const emailRatio = emailHits / total;
+    const codeRatio = codeHits / total;
+    const nameRatio = nameHits / total;
+    const uniqueCount = new Set(values.map((v) => v.toLowerCase())).size;
+    const uniquenessRatio = uniqueCount / total;
+    const isLikelySerialIndex =
+      values.length >= 2 &&
+      serialCounterHits === values.length &&
+      numericValues.every((n, i) => i === 0 || n === numericValues[i - 1] + 1) &&
+      hScore.code < 90;
+
+    return {
+      ci,
+      header,
+      emailScore: hScore.email + emailRatio * 120,
+      codeScore:
+        hScore.code +
+        codeRatio * 80 +
+        uniquenessRatio * 20 -
+        emailRatio * 150 -
+        (multiWordNameHits / total) * 60 -
+        (isLikelySerialIndex ? 50 : 0),
+      nameScore:
+        hScore.name +
+        nameRatio * 80 +
+        (multiWordNameHits / total) * 35 -
+        emailRatio * 150 -
+        (hScore.code >= 60 ? 60 : 0),
+      passwordScore: hScore.password,
+      emailHits,
+      codeHits,
+      nameHits,
+    };
+  });
+
+  const pickBestCol = (scoreKey, used, minScore) => {
+    let best = null;
+    for (const p of colProfiles) {
+      if (used.has(p.ci)) continue;
+      if (p[scoreKey] < minScore) continue;
+      if (!best || p[scoreKey] > best[scoreKey]) best = p;
+    }
+    return best ? best.ci : -1;
+  };
+
+  const used = new Set();
+  const emailCol = pickBestCol('emailScore', used, 40);
+  if (emailCol >= 0) used.add(emailCol);
+  const passwordCol = pickBestCol('passwordScore', used, 60);
+  if (passwordCol >= 0) used.add(passwordCol);
+  const codeCol = pickBestCol('codeScore', used, 35);
+  if (codeCol >= 0) used.add(codeCol);
+  const nameCol = pickBestCol('nameScore', used, 35);
+  if (nameCol >= 0) used.add(nameCol);
 
   const rows = [];
   const skipped = [];
 
-  jsonRows.forEach((rawRow, idx) => {
-    const rowNum = idx + 2;
-    let code = normalizeCode(extractColumn(rawRow, codeHeaders));
-    let email = normalizeEmail(extractColumn(rawRow, emailHeaders));
-    let name = sanitizeText(extractColumn(rawRow, nameHeaders), 120);
-    const password = String(extractColumn(rawRow, passwordHeaders) || '').trim().slice(0, 120);
+  dataRows.forEach((rawRow, offset) => {
+    const rowNum = dataStartIdx + offset + 1;
+    const nonEmpty = rawRow.filter(Boolean);
+    if (nonEmpty.length === 0) return;
 
-    // Positional fallback if headers were non-standard or missing
-    if (!code && !email) {
-      const vals = Object.values(rawRow)
-        .map((v) => String(v ?? '').trim())
-        .filter(Boolean);
-      if (vals.length === 0) return;
-      for (const v of vals) {
-        if (!email && isValidEmail(v.toLowerCase())) {
-          email = normalizeEmail(v);
-        } else if (!code && /^[A-Za-z0-9\-_]{3,40}$/.test(v)) {
-          code = normalizeCode(v);
-        } else if (!name) {
-          name = sanitizeText(v, 120);
+    // Skip repeated header rows inside the middle of a merged sheet
+    const looksLikeRepeatedHeader =
+      nonEmpty.every((cell) => !extractEmailFromCell(cell)) &&
+      nonEmpty.filter((cell) => {
+        const s = scoreHeaderRole(cell);
+        return Math.max(s.email, s.code, s.name, s.password) >= 70;
+      }).length >= 2;
+    if (looksLikeRepeatedHeader) return;
+
+    let email = emailCol >= 0 ? extractEmailFromCell(rawRow[emailCol]) : '';
+    let code =
+      codeCol >= 0 && (headerRowIdx >= 0 || looksLikeCodeValue(rawRow[codeCol]))
+        ? extractCodeFromCell(rawRow[codeCol])
+        : '';
+    let name =
+      nameCol >= 0 && looksLikeNameValue(rawRow[nameCol])
+        ? sanitizeText(stripBidi(rawRow[nameCol]), 120)
+        : '';
+    const password = passwordCol >= 0 ? toAsciiDigits(rawRow[passwordCol]).slice(0, 120) : '';
+
+    // Smart per-row fallback: inspect every cell in the row regardless of column order
+    const usedCellIdx = new Set();
+    if (email && emailCol >= 0) usedCellIdx.add(emailCol);
+    if (code && codeCol >= 0) usedCellIdx.add(codeCol);
+    if (name && nameCol >= 0) usedCellIdx.add(nameCol);
+    if (passwordCol >= 0) usedCellIdx.add(passwordCol);
+
+    if (!email) {
+      for (let i = 0; i < rawRow.length; i += 1) {
+        const found = extractEmailFromCell(rawRow[i]);
+        if (found) {
+          email = found;
+          usedCellIdx.add(i);
+          break;
+        }
+      }
+    }
+    if (!code) {
+      for (let i = 0; i < rawRow.length; i += 1) {
+        if (usedCellIdx.has(i)) continue;
+        if (looksLikeCodeValue(rawRow[i])) {
+          code = extractCodeFromCell(rawRow[i]);
+          usedCellIdx.add(i);
+          break;
+        }
+      }
+    }
+    if (!name || extractEmailFromCell(name)) {
+      name = '';
+      // Prefer multi-word human name cell first
+      for (let i = 0; i < rawRow.length; i += 1) {
+        if (usedCellIdx.has(i)) continue;
+        const val = rawRow[i];
+        if (looksLikeNameValue(val) && val.split(/\s+/).length >= 2) {
+          name = sanitizeText(stripBidi(val), 120);
+          usedCellIdx.add(i);
+          break;
+        }
+      }
+      if (!name) {
+        for (let i = 0; i < rawRow.length; i += 1) {
+          if (usedCellIdx.has(i)) continue;
+          if (looksLikeNameValue(rawRow[i])) {
+            name = sanitizeText(stripBidi(rawRow[i]), 120);
+            usedCellIdx.add(i);
+            break;
+          }
         }
       }
     }
@@ -203,11 +472,57 @@ function parseApprovedSpreadsheetRows(buffer, fallbackName = 'Excel Sheet') {
       email,
       name: name || email.split('@')[0],
       password: password.length >= 3 ? password : '',
-      sourceSheet: sanitizeText(fallbackName, 100) || 'Excel Sheet',
+      sourceSheet: sanitizeText(sheetLabel, 100) || 'Excel Sheet',
     });
   });
 
-  return { rows, skipped };
+  const colLabel = (ci) => {
+    if (ci < 0) return null;
+    return headerRow[ci] || `عمود ${ci + 1}`;
+  };
+
+  return {
+    rows,
+    skipped,
+    detectedColumns: {
+      sheetName: sheetLabel,
+      headerRowNumber: headerRowIdx >= 0 ? headerRowIdx + 1 : null,
+      codeColumn: colLabel(codeCol),
+      emailColumn: colLabel(emailCol),
+      nameColumn: colLabel(nameCol),
+      passwordColumn: colLabel(passwordCol),
+    },
+  };
+}
+
+function parseApprovedSpreadsheetRows(buffer, fallbackName = 'Excel Sheet') {
+  const workbook = XLSX.read(buffer, { type: 'buffer', codepage: 65001 });
+  if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
+    return {
+      rows: [],
+      skipped: [{ row: 1, reason: 'الملف لا يحتوي على أي ورقة عمل.' }],
+      detectedColumns: null,
+    };
+  }
+
+  let bestResult = null;
+  for (const sheetName of workbook.SheetNames) {
+    const sheet = workbook.Sheets[sheetName];
+    if (!sheet) continue;
+    const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false });
+    const parsed = parseSingleMatrix(matrix, workbook.SheetNames.length > 1 ? `${fallbackName} (${sheetName})` : fallbackName);
+    if (!bestResult || parsed.rows.length > bestResult.rows.length) {
+      bestResult = parsed;
+    }
+  }
+
+  return (
+    bestResult || {
+      rows: [],
+      skipped: [{ row: 1, reason: 'تعذّر قراءة بيانات الشيت.' }],
+      detectedColumns: null,
+    }
+  );
 }
 
 function safeUrl(raw) {
@@ -1188,6 +1503,7 @@ function loadDb() {
       }
     });
     if (!Array.isArray(parsed.sessions)) parsed.sessions = [];
+    if (!Array.isArray(parsed.revokedSessionIds)) parsed.revokedSessionIds = [];
     if (!parsed.settings || typeof parsed.settings !== 'object') {
       parsed.settings = createInitialDb().settings;
       migrated = true;
@@ -1375,18 +1691,87 @@ function appendLog(entry) {
   return full;
 }
 
+let cachedSessionSecret = null;
+
+function getSessionSecret() {
+  if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim().length >= 16) {
+    return process.env.SESSION_SECRET.trim();
+  }
+  if (cachedSessionSecret) return cachedSessionSecret;
+  const secretPath = path.join(DATA_DIR, '.session-secret');
+  try {
+    if (fs.existsSync(secretPath)) {
+      const existing = fs.readFileSync(secretPath, 'utf8').trim();
+      if (existing.length >= 32) {
+        cachedSessionSecret = existing;
+        return existing;
+      }
+    }
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    const generated = crypto.randomBytes(32).toString('hex');
+    fs.writeFileSync(secretPath, generated, { encoding: 'utf8', mode: 0o600 });
+    cachedSessionSecret = generated;
+    return generated;
+  } catch {
+    cachedSessionSecret = crypto.randomBytes(32).toString('hex');
+    return cachedSessionSecret;
+  }
+}
+
+function signSessionPayload(payloadObj) {
+  const payloadB64 = Buffer.from(JSON.stringify(payloadObj), 'utf8').toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', getSessionSecret())
+    .update(payloadB64)
+    .digest('base64url');
+  return `miraj.${payloadB64}.${sig}`;
+}
+
+function verifySignedSessionToken(token) {
+  if (typeof token !== 'string' || !token.startsWith('miraj.')) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [, payloadB64, sigB64] = parts;
+  const expectedSig = crypto
+    .createHmac('sha256', getSessionSecret())
+    .update(payloadB64)
+    .digest('base64url');
+  const a = Buffer.from(sigB64, 'utf8');
+  const b = Buffer.from(expectedSig, 'utf8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+    if (!parsed || typeof parsed !== 'object' || Number(parsed.exp) <= Date.now()) return null;
+    if (Array.isArray(db.revokedSessionIds) && parsed.sid && db.revokedSessionIds.includes(parsed.sid)) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 function createSession(userId, staffSnapshot = null) {
-  const token = crypto.randomBytes(32).toString('hex');
+  const sid = crypto.randomBytes(16).toString('hex');
   const now = Date.now();
+  const expiresMs = now + 1000 * 60 * 60 * 24 * 180; // 180-day persistent login
+  const token = signSessionPayload({
+    sid,
+    uid: userId,
+    iat: now,
+    exp: expiresMs,
+    staff: staffSnapshot || null,
+  });
   db.sessions = db.sessions.filter((s) => new Date(s.expiresAt).getTime() > now);
   if (db.sessions.length > 1000) {
     db.sessions = db.sessions.slice(-1000);
   }
   const sessionObj = {
     token,
+    sid,
     userId,
     createdAt: new Date(now).toISOString(),
-    expiresAt: new Date(now + 1000 * 60 * 60 * 24 * 180).toISOString(), // 180-day persistent login
+    expiresAt: new Date(expiresMs).toISOString(),
   };
   if (staffSnapshot) {
     sessionObj.staffSnapshot = staffSnapshot;
@@ -1404,28 +1789,38 @@ function requireAuth(req, res, next) {
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
   if (!token) {
-    res.status(401).json({ error: 'Authentication required' });
+    res.status(401).json({ error: 'يرجى تسجيل الدخول أولاً.' });
     return;
   }
-  const session = db.sessions.find((s) => s.token === token && new Date(s.expiresAt).getTime() > Date.now());
+
+  let session = db.sessions.find((s) => s.token === token && new Date(s.expiresAt).getTime() > Date.now());
+  let verifiedPayload = null;
   if (!session) {
-    res.status(401).json({ error: 'Invalid or expired session' });
-    return;
+    verifiedPayload = verifySignedSessionToken(token);
+    if (!verifiedPayload) {
+      res.status(401).json({ error: 'انتهت صلاحية الجلسة، يرجى إعادة تسجيل الدخول.' });
+      return;
+    }
   }
-  if (session.staffSnapshot) {
+
+  const staffSnap = session?.staffSnapshot || verifiedPayload?.staff || null;
+  const createdAt = session?.createdAt || new Date(verifiedPayload?.iat || Date.now()).toISOString();
+  const targetUserId = session?.userId || verifiedPayload?.uid;
+
+  if (staffSnap) {
     req.currentUser = {
-      ...session.staffSnapshot,
+      ...staffSnap,
       active: true,
-      createdAt: session.createdAt,
-      lastLoginAt: session.createdAt,
+      createdAt,
+      lastLoginAt: createdAt,
     };
     req.sessionToken = token;
     next();
     return;
   }
-  const user = db.users.find((u) => u.id === session.userId && u.active);
+  const user = db.users.find((u) => u.id === targetUserId && u.active);
   if (!user) {
-    res.status(401).json({ error: 'Account unavailable' });
+    res.status(401).json({ error: 'الحساب غير متاح حالياً، يرجى إعادة تسجيل الدخول.' });
     return;
   }
   req.currentUser = user;
@@ -1855,6 +2250,17 @@ app.post('/api/auth/register', (req, res) => {
 });
 
 app.post('/api/auth/logout', requireAuth, (req, res) => {
+  const existing = db.sessions.find((s) => s.token === req.sessionToken);
+  const sid = existing?.sid || verifySignedSessionToken(req.sessionToken)?.sid;
+  if (sid) {
+    if (!Array.isArray(db.revokedSessionIds)) db.revokedSessionIds = [];
+    if (!db.revokedSessionIds.includes(sid)) {
+      db.revokedSessionIds.push(sid);
+      if (db.revokedSessionIds.length > 500) {
+        db.revokedSessionIds = db.revokedSessionIds.slice(-500);
+      }
+    }
+  }
   db.sessions = db.sessions.filter((s) => s.token !== req.sessionToken);
   saveDb(db);
   res.json({ ok: true });
@@ -2023,8 +2429,14 @@ app.post('/api/progress/video', requireAuth, (req, res) => {
     return;
   }
 
-  const currentSeconds = Math.max(0, Number(req.body?.currentSeconds) || 0);
-  const durationSeconds = Math.max(1, Number(req.body?.durationSeconds) || lesson.durationSeconds || 45);
+  const rawCurrent = Number(req.body?.currentSeconds);
+  const rawMax = Number(req.body?.maxSeconds);
+  const durationSeconds = Math.max(1, Number.isFinite(Number(req.body?.durationSeconds)) && Number(req.body?.durationSeconds) > 0
+    ? Number(req.body.durationSeconds)
+    : (lesson.durationSeconds || 45));
+  const currentSeconds = Number.isFinite(rawCurrent) ? Math.max(0, Math.min(rawCurrent, durationSeconds)) : 0;
+  const incomingMax = Number.isFinite(rawMax) ? Math.max(0, Math.min(rawMax, durationSeconds)) : currentSeconds;
+  const resetPosition = Boolean(req.body?.resetPosition);
   const forceComplete = Boolean(req.body?.markComplete);
   const now = new Date().toISOString();
 
@@ -2036,8 +2448,8 @@ app.post('/api/progress/video', requireAuth, (req, res) => {
     record = {
       userId: user.id,
       lessonId,
-      maxSeconds: Math.min(currentSeconds, durationSeconds),
-      lastSeconds: Math.min(currentSeconds, durationSeconds),
+      maxSeconds: Math.max(currentSeconds, incomingMax),
+      lastSeconds: resetPosition ? 0 : currentSeconds,
       durationSeconds,
       percent: 0,
       completed: false,
@@ -2046,9 +2458,15 @@ app.post('/api/progress/video', requireAuth, (req, res) => {
     };
     db.videoProgress.push(record);
   } else {
-    record.lastSeconds = Math.min(currentSeconds, durationSeconds);
-    record.maxSeconds = Math.min(durationSeconds, Math.max(record.maxSeconds, currentSeconds));
     record.durationSeconds = durationSeconds;
+    if (resetPosition) {
+      record.lastSeconds = 0;
+    } else if (forceComplete && currentSeconds === 0 && !Number.isFinite(rawCurrent)) {
+      record.lastSeconds = durationSeconds;
+    } else {
+      record.lastSeconds = currentSeconds;
+    }
+    record.maxSeconds = Math.min(durationSeconds, Math.max(record.maxSeconds || 0, currentSeconds, incomingMax));
     record.lastWatchedAt = now;
   }
 
@@ -2056,7 +2474,12 @@ app.post('/api/progress/video', requireAuth, (req, res) => {
     ? 100
     : Math.min(100, Math.round((record.maxSeconds / record.durationSeconds) * 100));
 
-  if (forceComplete) record.maxSeconds = record.durationSeconds;
+  if (forceComplete) {
+    record.maxSeconds = record.durationSeconds;
+    if (currentSeconds === 0 && !resetPosition && req.body?.currentSeconds === undefined) {
+      record.lastSeconds = record.durationSeconds;
+    }
+  }
   if (record.percent >= lesson.watchThresholdPercent || forceComplete) record.completed = true;
   saveDb(db);
 
@@ -3004,14 +3427,15 @@ app.post('/api/editor/approved-students/upload', requireAuth, requireRole(['edit
     added,
     updated,
     skipped: parsed.skipped,
+    detectedColumns: parsed.detectedColumns,
     totalApproved: db.approvedStudents.length,
   });
 });
 
 app.post('/api/editor/approved-students', requireAuth, requireRole(['editor', 'admin']), (req, res) => {
-  const code = normalizeCode(req.body?.code);
-  const email = normalizeEmail(req.body?.email);
-  const name = sanitizeText(req.body?.name, 120) || email.split('@')[0];
+  const code = extractCodeFromCell(req.body?.code);
+  const email = extractEmailFromCell(req.body?.email) || normalizeEmail(req.body?.email);
+  const name = sanitizeText(stripBidi(req.body?.name), 120) || email.split('@')[0];
 
   if (!code) {
     res.status(400).json({ error: 'يرجى إدخال كود الطالب.' });
@@ -3033,6 +3457,14 @@ app.post('/api/editor/approved-students', requireAuth, requireRole(['editor', 'a
     existing.name = name || existing.name;
     existing.sourceSheet = 'إضافة يدوية';
     existing.updatedAt = now;
+    const linked = db.users.find(
+      (u) => u.role === 'student' && (normalizeCode(u.accessCode) === code || normalizeEmail(u.email) === email)
+    );
+    if (linked) {
+      linked.email = email;
+      linked.accessCode = code;
+      if (name) linked.name = name;
+    }
     saveDb(db);
     res.json({ student: existing, updated: true });
     return;
