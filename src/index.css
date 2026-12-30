@@ -28,7 +28,7 @@
 
   /* Focus ring accessibility */
   :focus-visible {
-    outline: 2px solid rgb(15 118 110);
+    outline: 2px solid var(--brand-focus, rgb(15 118 110));
     outline-offset: 2px;
   }
 

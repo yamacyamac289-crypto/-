@@ -3,6 +3,7 @@ import { Eye, EyeOff, KeyRound, Mail, Moon, ShieldCheck, Sun, UserPlus } from 'l
 import { t } from '../i18n.js';
 import { apiFetch } from '../utils/api.js';
 import { loadRememberedLogin, saveRememberedLogin } from '../utils/storage.js';
+import { DEFAULT_BRANDING, pickBrandingText } from '../utils/theme.js';
 
 function isValidEmailFormat(val) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(val || '').trim());
@@ -35,6 +36,7 @@ export function AuthView({
   lang,
   theme,
   direction,
+  settings,
   onChangeLang,
   onToggleTheme,
   onChangeDirection,
@@ -297,11 +299,45 @@ export function AuthView({
     { id: 'staff', icon: ShieldCheck, label: lang === 'ar' ? 'إدارة ومراقبة' : lang === 'es' ? 'Equipo' : 'Staff' },
   ];
 
+  const customLogoUrl = settings?.branding?.logoUrl || '';
+  const customHeroUrl = settings?.branding?.heroImageUrl || DEFAULT_BRANDING.heroImageUrl;
+  useEffect(() => {
+    setImgFailed(false);
+  }, [customHeroUrl]);
+  const displayBrandName =
+    lang === 'ar'
+      ? settings?.platformNameAr || t(lang, 'brandFull')
+      : lang === 'es'
+        ? settings?.platformNameEs || t(lang, 'brandFull')
+        : settings?.platformNameEn || t(lang, 'brandFull');
+  const displayNonProfitNote = pickBrandingText(
+    settings?.branding?.nonProfitNote,
+    lang,
+    t(lang, 'nonProfitNote')
+  );
+  const displayAuthTitle = pickBrandingText(
+    settings?.branding?.authTitle,
+    lang,
+    t(lang, 'authTitle')
+  );
+  const displayAuthSubtitle = pickBrandingText(
+    settings?.branding?.authSubtitle,
+    lang,
+    t(lang, 'authSubtitle')
+  );
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex flex-wrap items-center justify-between gap-4">
-        <span className="font-display text-2xl font-bold tracking-tight text-teal-700 dark:text-teal-400">
-          {t(lang, 'brandFull')}
+        <span className="inline-flex items-center gap-3 font-display text-2xl font-bold tracking-tight text-teal-700 dark:text-teal-400">
+          {customLogoUrl && (
+            <img
+              src={customLogoUrl}
+              alt={displayBrandName}
+              className="h-10 w-auto max-w-[140px] object-contain rounded"
+            />
+          )}
+          <span>{displayBrandName}</span>
         </span>
 
         <div className="flex items-center gap-2">
@@ -345,13 +381,13 @@ export function AuthView({
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-center">
             <p className="text-sm font-medium text-teal-700 dark:text-teal-400 mb-3">
-              {t(lang, 'nonProfitNote')}
+              {displayNonProfitNote}
             </p>
             <h1 className="font-display text-3xl sm:text-4xl font-bold leading-tight text-slate-900 dark:text-white [text-wrap:balance]">
-              {t(lang, 'authTitle')}
+              {displayAuthTitle}
             </h1>
             <p className="mt-3 text-base leading-relaxed text-slate-600 dark:text-slate-300 max-w-xl">
-              {t(lang, 'authSubtitle')}
+              {displayAuthSubtitle}
             </p>
 
             <div className="mt-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8 shadow-sm">
@@ -668,15 +704,15 @@ export function AuthView({
             <div className="w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 flex items-center justify-center min-h-[320px] lg:min-h-[540px]">
               {!imgFailed ? (
                 <img
-                  src="/src/assets/images/hero_academy_learning_1798577945214.jpg"
-                  alt={t(lang, 'brandFull')}
+                  src={customHeroUrl}
+                  alt={displayBrandName}
                   referrerPolicy="no-referrer"
                   onError={() => setImgFailed(true)}
                   className="w-full h-full object-cover"
                 />
               ) : (
                 <div className="p-10 text-center text-teal-700 dark:text-teal-400">
-                  <p className="font-display text-2xl font-bold">{t(lang, 'brandFull')}</p>
+                  <p className="font-display text-2xl font-bold">{displayBrandName}</p>
                 </div>
               )}
             </div>

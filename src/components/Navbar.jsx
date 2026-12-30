@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { t } from '../i18n.js';
 
-export function Navbar({ lang, brandName, user, activePage, onNavigate, onLogout }) {
+export function Navbar({ lang, brandName, logoUrl, user, activePage, onNavigate, onLogout }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems = [
@@ -26,9 +26,16 @@ export function Navbar({ lang, brandName, user, activePage, onNavigate, onLogout
         <button
           type="button"
           onClick={() => onNavigate('lessons')}
-          className="font-display text-xl font-bold tracking-tight text-teal-700 dark:text-teal-400 whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-teal-700 dark:text-teal-400 whitespace-nowrap shrink-0 cursor-pointer"
         >
-          {brandName}
+          {logoUrl && (
+            <img
+              src={logoUrl}
+              alt={brandName}
+              className="h-9 w-auto max-w-[120px] object-contain rounded"
+            />
+          )}
+          <span>{brandName}</span>
         </button>
 
         <nav className="hidden md:flex items-center gap-6">

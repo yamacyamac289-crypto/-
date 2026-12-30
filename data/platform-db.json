@@ -748,6 +748,38 @@
   ],
   "activityLogs": [
     {
+      "userId": "staff-editor-a81f6789",
+      "userName": "معدل المحتوى",
+      "userEmail": "editor@miraj.edu",
+      "accessCode": "EDT-3736",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-30T11:46:11.553Z",
+      "id": "log-9c52d77a1a",
+      "dayLabel": "الأربعاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-monitor-f5c4f144",
+      "userName": "مراقب الطلاب",
+      "userEmail": "monitor@miraj.edu",
+      "accessCode": "MON-6065",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-30T11:46:11.426Z",
+      "id": "log-38842e37dc",
+      "dayLabel": "الأربعاء",
+      "syncedToSheet": false
+    },
+    {
       "userId": "staff-admin-1cb7f57d",
       "userName": "المدير العام",
       "userEmail": "admin@miraj.edu",
@@ -2459,7 +2491,44 @@
     "defaultWatchThresholdPercent": 75,
     "allowSelfRegistration": true,
     "allowCodeOnlyLogin": true,
-    "requireApprovedStudentCode": true
+    "requireApprovedStudentCode": true,
+    "branding": {
+      "logoUrl": "",
+      "heroImageUrl": "/src/assets/images/hero_academy_learning_1798577945214.jpg",
+      "authTitle": {
+        "ar": "",
+        "en": "",
+        "es": ""
+      },
+      "authSubtitle": {
+        "ar": "",
+        "en": "",
+        "es": ""
+      },
+      "nonProfitNote": {
+        "ar": "",
+        "en": "",
+        "es": ""
+      },
+      "roadmapHeading": {
+        "ar": "",
+        "en": "",
+        "es": ""
+      },
+      "roadmapSub": {
+        "ar": "",
+        "en": "",
+        "es": ""
+      },
+      "footerNote": {
+        "ar": "",
+        "en": "",
+        "es": ""
+      },
+      "primaryColor": "#0f766e",
+      "lightBgColor": "#f8fafc",
+      "darkBgColor": "#020617"
+    }
   },
   "sessions": [
     {
@@ -2946,6 +3015,38 @@
         "active": true,
         "createdAt": "2026-12-30T10:12:11.960Z",
         "lastLoginAt": "2026-12-30T10:12:11.960Z"
+      }
+    },
+    {
+      "token": "ffcb7dc44164be451065e77d73a5bf0d3c0873475b30c3610c4ccf033f407682",
+      "userId": "staff-monitor-f5c4f144",
+      "createdAt": "2026-12-30T11:46:11.426Z",
+      "expiresAt": "2027-06-28T11:46:11.426Z",
+      "staffSnapshot": {
+        "id": "staff-monitor-f5c4f144",
+        "name": "مراقب الطلاب",
+        "email": "monitor@miraj.edu",
+        "accessCode": "MON-6065",
+        "role": "monitor",
+        "active": true,
+        "createdAt": "2026-12-30T11:46:11.426Z",
+        "lastLoginAt": "2026-12-30T11:46:11.426Z"
+      }
+    },
+    {
+      "token": "f9b74c87571382f8d67a9d5ff0430bb09c3566470bba3ba0ec88465908f3c78d",
+      "userId": "staff-editor-a81f6789",
+      "createdAt": "2026-12-30T11:46:11.553Z",
+      "expiresAt": "2027-06-28T11:46:11.553Z",
+      "staffSnapshot": {
+        "id": "staff-editor-a81f6789",
+        "name": "معدل المحتوى",
+        "email": "editor@miraj.edu",
+        "accessCode": "EDT-3736",
+        "role": "editor",
+        "active": true,
+        "createdAt": "2026-12-30T11:46:11.553Z",
+        "lastLoginAt": "2026-12-30T11:46:11.553Z"
       }
     }
   ],

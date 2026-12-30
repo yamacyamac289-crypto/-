@@ -1,8 +1,10 @@
 import { CheckCircle2, Clock, Lock, Paperclip, PlayCircle } from 'lucide-react';
 import { formatSeconds, pickText, t } from '../i18n.js';
+import { pickBrandingText } from '../utils/theme.js';
 
 export function RoadmapView({
   lang,
+  settings,
   categories,
   lessons,
   videoProgress,
@@ -26,10 +28,10 @@ export function RoadmapView({
       <section className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-2xl">
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white [text-wrap:balance]">
-            {t(lang, 'roadmapHeading')}
+            {pickBrandingText(settings?.branding?.roadmapHeading, lang, t(lang, 'roadmapHeading'))}
           </h1>
           <p className="mt-2 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            {t(lang, 'roadmapSub')}
+            {pickBrandingText(settings?.branding?.roadmapSub, lang, t(lang, 'roadmapSub'))}
           </p>
         </div>
 

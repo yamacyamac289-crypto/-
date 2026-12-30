@@ -4,6 +4,7 @@ import { formatFileSize, pickText, t } from '../i18n.js';
 import { apiFetch, readFileAsBase64 } from '../utils/api.js';
 import { resolveVideoSource } from '../utils/videoUrl.js';
 import { ApprovedStudentsPanel } from './ApprovedStudentsPanel.jsx';
+import { BrandingPanel } from './BrandingPanel.jsx';
 
 const IMAGE_CHOICES = [
   { label: 'Foundations / الأساسيات', url: '/src/assets/images/track_foundations_1798577945595.jpg' },
@@ -12,17 +13,19 @@ const IMAGE_CHOICES = [
   { label: 'Open Academy / أكاديمية', url: '/src/assets/images/hero_academy_learning_1798577945214.jpg' },
 ];
 
-export function EditorView({ lang, categories, lessons, onCurriculumChanged }) {
-  const [editorTab, setEditorTab] = useState('curriculum'); // 'curriculum' | 'allowlist'
+export function EditorView({ lang, categories, lessons, settings, onSettingsUpdated, onCurriculumChanged }) {
+  const [editorTab, setEditorTab] = useState('curriculum'); // 'curriculum' | 'branding' | 'allowlist'
   const [editingCat, setEditingCat] = useState(null);
   const [editingLesson, setEditingLesson] = useState(null);
   const [saving, setSaving] = useState(false);
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [uploadingFile, setUploadingFile] = useState(false);
+  const [uploadingCatImage, setUploadingCatImage] = useState(false);
   const [notice, setNotice] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(null);
   const videoUploadRef = useRef(null);
   const attachUploadRef = useRef(null);
+  const catImageUploadRef = useRef(null);
 
   const openNewCategory = () => {
     setEditingCat({
@@ -107,6 +110,33 @@ export function EditorView({ lang, categories, lessons, onCurriculumChanged }) {
       setNotice(err instanceof Error ? err.message : 'Upload failed');
     } finally {
       setUploadingFile(false);
+    }
+  };
+
+  const handleUploadCategoryImage = async (file) => {
+    if (!file || !editingCat) return;
+    if (!file.type.startsWith('image/')) {
+      setNotice(lang === 'ar' ? 'يرجى اختيار ملف صورة فقط.' : 'Please select an image file.');
+      return;
+    }
+    setUploadingCatImage(true);
+    setNotice(null);
+    try {
+      const dataBase64 = await readFileAsBase64(file);
+      const res = await apiFetch('/api/editor/upload', {
+        method: 'POST',
+        body: JSON.stringify({
+          filename: file.name,
+          mimeType: file.type,
+          dataBase64,
+        }),
+      });
+      setEditingCat({ ...editingCat, imageUrl: res.file.url });
+      setNotice(lang === 'ar' ? `تم رفع صورة المسار: ${file.name}` : `Track image uploaded: ${file.name}`);
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : 'Upload failed');
+    } finally {
+      setUploadingCatImage(false);
     }
   };
 
@@ -269,6 +299,7 @@ export function EditorView({ lang, categories, lessons, onCurriculumChanged }) {
       <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 w-fit">
         {[
           { id: 'curriculum', label: lang === 'ar' ? 'المحتوى والدروس' : 'Curriculum' },
+          { id: 'branding', label: lang === 'ar' ? 'الهوية والألوان والصور' : 'Branding & Design' },
           { id: 'allowlist', label: lang === 'ar' ? 'شيت أكواد الطلاب (Excel)' : 'Student Codes (Excel)' },
         ].map((item) => (
           <button
@@ -286,7 +317,15 @@ export function EditorView({ lang, categories, lessons, onCurriculumChanged }) {
         ))}
       </div>
 
-      {editorTab === 'allowlist' ? (
+      {editorTab === 'branding' ? (
+        <BrandingPanel
+          lang={lang}
+          settings={settings}
+          onSettingsUpdated={(next) => {
+            if (onSettingsUpdated) onSettingsUpdated(next);
+          }}
+        />
+      ) : editorTab === 'allowlist' ? (
         <ApprovedStudentsPanel lang={lang} />
       ) : (
         <>
@@ -515,30 +554,80 @@ export function EditorView({ lang, categories, lessons, onCurriculumChanged }) {
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
                 />
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-medium mb-1">الصورة التوضيحية</label>
-                  <select
-                    value={editingCat.imageUrl || IMAGE_CHOICES[0].url}
-                    onChange={(e) => setEditingCat({ ...editingCat, imageUrl: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
-                  >
-                    {IMAGE_CHOICES.map((img) => (
-                      <option key={img.url} value={img.url}>
-                        {img.label}
-                      </option>
-                    ))}
-                  </select>
+              <div className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-medium mb-1">
+                      {lang === 'ar' ? 'صورة المسار (جاهزة)' : 'Preset Image'}
+                    </label>
+                    <select
+                      value={IMAGE_CHOICES.some((i) => i.url === editingCat.imageUrl) ? editingCat.imageUrl : ''}
+                      onChange={(e) => {
+                        if (e.target.value) setEditingCat({ ...editingCat, imageUrl: e.target.value });
+                      }}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
+                    >
+                      <option value="">{lang === 'ar' ? 'صورة مخصصة' : 'Custom image'}</option>
+                      {IMAGE_CHOICES.map((img) => (
+                        <option key={img.url} value={img.url}>
+                          {img.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-medium mb-1">الترتيب</label>
+                    <input
+                      type="number"
+                      value={editingCat.order ?? 1}
+                      onChange={(e) => setEditingCat({ ...editingCat, order: Number(e.target.value) })}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block font-medium mb-1">الترتيب</label>
+                <div className="flex flex-wrap items-center gap-2">
                   <input
-                    type="number"
-                    value={editingCat.order ?? 1}
-                    onChange={(e) => setEditingCat({ ...editingCat, order: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono"
+                    type="url"
+                    dir="ltr"
+                    value={editingCat.imageUrl || ''}
+                    onChange={(e) => setEditingCat({ ...editingCat, imageUrl: e.target.value })}
+                    placeholder="https://example.com/image.jpg أو /uploads/..."
+                    className="flex-1 min-w-[180px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 font-mono text-xs"
                   />
+                  <input
+                    ref={catImageUploadRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      void handleUploadCategoryImage(file);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    disabled={uploadingCatImage}
+                    onClick={() => catImageUploadRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    {uploadingCatImage
+                      ? lang === 'ar'
+                        ? 'جارٍ الرفع...'
+                        : 'Uploading...'
+                      : lang === 'ar'
+                        ? 'رفع صورة'
+                        : 'Upload'}
+                  </button>
                 </div>
+                {editingCat.imageUrl && (
+                  <img
+                    src={editingCat.imageUrl}
+                    alt="Track preview"
+                    className="h-24 w-40 object-cover rounded-lg border border-slate-200 dark:border-slate-700"
+                  />
+                )}
               </div>
             </div>
 

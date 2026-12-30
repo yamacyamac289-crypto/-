@@ -9,6 +9,7 @@ import {
   saveToken,
 } from './utils/storage.js';
 import { apiFetch } from './utils/api.js';
+import { applyBrandingToDocument, pickBrandingText } from './utils/theme.js';
 import { Navbar } from './components/Navbar.jsx';
 import { AuthView } from './components/AuthView.jsx';
 import { RoadmapView } from './components/RoadmapView.jsx';
@@ -47,6 +48,27 @@ export default function App() {
     }
     savePreferences(prefs);
   }, [prefs]);
+
+  useEffect(() => {
+    applyBrandingToDocument(settings, prefs.language);
+  }, [settings, prefs.language]);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/public/settings')
+      .then((r) => r.json())
+      .then((data) => {
+        if (active && data?.settings) {
+          setSettings((prev) => prev || data.settings);
+        }
+      })
+      .catch(() => {
+        // Ignore silently
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const updatePrefs = useCallback((patch) => {
     setPrefs((prev) => ({ ...prev, ...patch }));
@@ -170,6 +192,7 @@ export default function App() {
         lang={prefs.language}
         theme={prefs.theme}
         direction={prefs.direction}
+        settings={settings}
         onChangeLang={(language) =>
           updatePrefs({ language, direction: language === 'ar' ? 'rtl' : 'ltr' })
         }
@@ -199,6 +222,7 @@ export default function App() {
       <Navbar
         lang={prefs.language}
         brandName={brandName}
+        logoUrl={settings?.branding?.logoUrl || ''}
         user={user}
         activePage={activePage}
         onNavigate={handleNavigate}
@@ -240,6 +264,7 @@ export default function App() {
         {activePage === 'lessons' && !activeLesson && (
           <RoadmapView
             lang={prefs.language}
+            settings={settings}
             categories={categories}
             lessons={lessons}
             videoProgress={videoProgress}
@@ -274,6 +299,8 @@ export default function App() {
             lang={prefs.language}
             categories={categories}
             lessons={lessons}
+            settings={settings}
+            onSettingsUpdated={setSettings}
             onCurriculumChanged={loadCurriculumAndProgress}
           />
         )}
@@ -290,7 +317,13 @@ export default function App() {
       <footer className="border-t border-slate-200 dark:border-slate-800 py-6 mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
           <span>{brandName}</span>
-          <span>{t(prefs.language, 'nonProfitNote')}</span>
+          <span>
+            {pickBrandingText(
+              settings?.branding?.footerNote,
+              prefs.language,
+              t(prefs.language, 'nonProfitNote')
+            )}
+          </span>
         </div>
       </footer>
     </div>

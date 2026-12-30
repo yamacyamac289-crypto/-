@@ -214,7 +214,7 @@ function safeUrl(raw) {
   if (typeof raw !== 'string') return '';
   const trimmed = raw.trim();
   if (!trimmed) return '';
-  if (trimmed.startsWith('/')) return trimmed;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
@@ -224,6 +224,67 @@ function safeUrl(raw) {
   } catch {
     return '';
   }
+}
+
+function createDefaultBranding() {
+  return {
+    logoUrl: '',
+    heroImageUrl: '/src/assets/images/hero_academy_learning_1798577945214.jpg',
+    authTitle: { ar: '', en: '', es: '' },
+    authSubtitle: { ar: '', en: '', es: '' },
+    nonProfitNote: { ar: '', en: '', es: '' },
+    roadmapHeading: { ar: '', en: '', es: '' },
+    roadmapSub: { ar: '', en: '', es: '' },
+    footerNote: { ar: '', en: '', es: '' },
+    primaryColor: '#0f766e',
+    lightBgColor: '#f8fafc',
+    darkBgColor: '#020617',
+  };
+}
+
+function sanitizeHexColor(raw, fallback) {
+  if (typeof raw !== 'string') return fallback;
+  const trimmed = raw.trim();
+  return /^#[0-9a-fA-F]{6}$/.test(trimmed) ? trimmed.toLowerCase() : fallback;
+}
+
+function sanitizeBrandingLocalized(raw, maxLen = 400) {
+  const obj = typeof raw === 'object' && raw !== null ? raw : {};
+  return {
+    ar: sanitizeText(obj.ar, maxLen),
+    en: sanitizeText(obj.en, maxLen),
+    es: sanitizeText(obj.es, maxLen),
+  };
+}
+
+function mergeBranding(existing, incoming) {
+  const defaults = createDefaultBranding();
+  const base = existing && typeof existing === 'object' ? { ...defaults, ...existing } : defaults;
+  if (!incoming || typeof incoming !== 'object') return base;
+  const next = { ...base };
+  if (incoming.logoUrl !== undefined) {
+    next.logoUrl = incoming.logoUrl ? safeUrl(incoming.logoUrl) : '';
+  }
+  if (incoming.heroImageUrl !== undefined) {
+    next.heroImageUrl = incoming.heroImageUrl
+      ? safeUrl(incoming.heroImageUrl) || defaults.heroImageUrl
+      : defaults.heroImageUrl;
+  }
+  for (const key of ['authTitle', 'authSubtitle', 'nonProfitNote', 'roadmapHeading', 'roadmapSub', 'footerNote']) {
+    if (incoming[key] !== undefined) {
+      next[key] = sanitizeBrandingLocalized(incoming[key], key === 'authSubtitle' || key === 'roadmapSub' ? 600 : 220);
+    }
+  }
+  if (incoming.primaryColor !== undefined) {
+    next.primaryColor = sanitizeHexColor(incoming.primaryColor, base.primaryColor || defaults.primaryColor);
+  }
+  if (incoming.lightBgColor !== undefined) {
+    next.lightBgColor = sanitizeHexColor(incoming.lightBgColor, base.lightBgColor || defaults.lightBgColor);
+  }
+  if (incoming.darkBgColor !== undefined) {
+    next.darkBgColor = sanitizeHexColor(incoming.darkBgColor, base.darkBgColor || defaults.darkBgColor);
+  }
+  return next;
 }
 
 // Convert YouTube, Google Drive, and Vimeo URLs into browser-embeddable player URLs
@@ -1044,6 +1105,7 @@ function createInitialDb() {
       allowSelfRegistration: true,
       allowCodeOnlyLogin: true,
       requireApprovedStudentCode: true,
+      branding: createDefaultBranding(),
     },
     rolePasscodes: createDefaultRolePasscodes(),
     approvedStudents: [
@@ -1132,6 +1194,10 @@ function loadDb() {
     }
     if (parsed.settings.requireApprovedStudentCode === undefined) {
       parsed.settings.requireApprovedStudentCode = true;
+      migrated = true;
+    }
+    if (!parsed.settings.branding || typeof parsed.settings.branding !== 'object') {
+      parsed.settings.branding = createDefaultBranding();
       migrated = true;
     }
     if (!parsed.rolePasscodes || typeof parsed.rolePasscodes !== 'object') {
@@ -2442,6 +2508,40 @@ app.delete('/api/editor/categories/:id', requireAuth, requireRole(['editor', 'ad
   db.lessons = db.lessons.filter((l) => l.categoryId !== id);
   saveDb(db);
   res.json({ ok: true });
+});
+
+// Editor & Admin: Customize platform branding (logo, hero image, headings, texts, colors)
+app.put('/api/editor/branding', requireAuth, requireRole(['editor', 'admin']), (req, res) => {
+  if (!db.settings || typeof db.settings !== 'object') {
+    db.settings = createInitialDb().settings;
+  }
+  const body = req.body || {};
+  if (body.platformNameAr !== undefined) {
+    db.settings.platformNameAr = sanitizeText(body.platformNameAr, 120) || db.settings.platformNameAr;
+  }
+  if (body.platformNameEn !== undefined) {
+    db.settings.platformNameEn = sanitizeText(body.platformNameEn, 120) || db.settings.platformNameEn;
+  }
+  if (body.platformNameEs !== undefined) {
+    db.settings.platformNameEs = sanitizeText(body.platformNameEs, 120) || db.settings.platformNameEs;
+  }
+  if (body.branding && typeof body.branding === 'object') {
+    db.settings.branding = mergeBranding(db.settings.branding, body.branding);
+  }
+  saveDb(db);
+  res.json({ settings: db.settings });
+});
+
+app.post('/api/editor/branding/reset', requireAuth, requireRole(['editor', 'admin']), (_req, res) => {
+  if (!db.settings || typeof db.settings !== 'object') {
+    db.settings = createInitialDb().settings;
+  }
+  db.settings.platformNameAr = 'منصة مِعراج للتعلّم المفتوح';
+  db.settings.platformNameEn = 'Miraj Open Academy';
+  db.settings.platformNameEs = 'Academia Abierta Miraj';
+  db.settings.branding = createDefaultBranding();
+  saveDb(db);
+  res.json({ settings: db.settings });
 });
 
 function sanitizeQuestions(rawQuestions) {
