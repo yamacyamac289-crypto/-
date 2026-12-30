@@ -1692,11 +1692,40 @@ function appendLog(entry) {
 }
 
 let cachedSessionSecret = null;
+let warnedMissingVercelSecret = false;
+
+function getEnvSessionSecret() {
+  const raw = typeof process.env.SESSION_SECRET === 'string'
+    ? process.env.SESSION_SECRET.trim().replace(/^["']|["']$/g, '').trim()
+    : '';
+  return raw.length >= 16 ? raw : '';
+}
+
+function isVercelMissingSessionSecret() {
+  return IS_VERCEL && !getEnvSessionSecret();
+}
+
+const MISSING_SESSION_SECRET_MSG =
+  'تعذّر تثبيت تسجيل الدخول على استضافة Vercel لأن المتغير SESSION_SECRET غير مضاف في إعدادات المشروع. أضف SESSION_SECRET في Vercel (Settings → Environment Variables) ثم أعد النشر.';
+
+function ensureSessionConfig(res) {
+  if (isVercelMissingSessionSecret()) {
+    if (!warnedMissingVercelSecret) {
+      warnedMissingVercelSecret = true;
+      console.warn('[Miraj Auth] SESSION_SECRET is missing on Vercel. Multi-instance sessions will fail.');
+    }
+    res.status(503).json({
+      error: MISSING_SESSION_SECRET_MSG,
+      code: 'MISSING_SESSION_SECRET',
+    });
+    return false;
+  }
+  return true;
+}
 
 function getSessionSecret() {
-  if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim().length >= 16) {
-    return process.env.SESSION_SECRET.trim();
-  }
+  const envSecret = getEnvSessionSecret();
+  if (envSecret) return envSecret;
   if (cachedSessionSecret) return cachedSessionSecret;
   const secretPath = path.join(DATA_DIR, '.session-secret');
   try {
@@ -1727,10 +1756,12 @@ function signSessionPayload(payloadObj) {
   return `miraj.${payloadB64}.${sig}`;
 }
 
-function verifySignedSessionToken(token) {
-  if (typeof token !== 'string' || !token.startsWith('miraj.')) return null;
+function verifySignedSessionTokenDetailed(token) {
+  if (typeof token !== 'string' || !token.startsWith('miraj.')) {
+    return { ok: false, reason: 'malformed' };
+  }
   const parts = token.split('.');
-  if (parts.length !== 3) return null;
+  if (parts.length !== 3) return { ok: false, reason: 'malformed' };
   const [, payloadB64, sigB64] = parts;
   const expectedSig = crypto
     .createHmac('sha256', getSessionSecret())
@@ -1738,16 +1769,20 @@ function verifySignedSessionToken(token) {
     .digest('base64url');
   const a = Buffer.from(sigB64, 'utf8');
   const b = Buffer.from(expectedSig, 'utf8');
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return { ok: false, reason: 'invalid_signature' };
+  }
   try {
     const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
-    if (!parsed || typeof parsed !== 'object' || Number(parsed.exp) <= Date.now()) return null;
-    if (Array.isArray(db.revokedSessionIds) && parsed.sid && db.revokedSessionIds.includes(parsed.sid)) {
-      return null;
+    if (!parsed || typeof parsed !== 'object' || Number(parsed.exp) <= Date.now()) {
+      return { ok: false, reason: 'expired' };
     }
-    return parsed;
+    if (Array.isArray(db.revokedSessionIds) && parsed.sid && db.revokedSessionIds.includes(parsed.sid)) {
+      return { ok: false, reason: 'revoked' };
+    }
+    return { ok: true, payload: parsed };
   } catch {
-    return null;
+    return { ok: false, reason: 'malformed' };
   }
 }
 
@@ -1796,11 +1831,19 @@ function requireAuth(req, res, next) {
   let session = db.sessions.find((s) => s.token === token && new Date(s.expiresAt).getTime() > Date.now());
   let verifiedPayload = null;
   if (!session) {
-    verifiedPayload = verifySignedSessionToken(token);
-    if (!verifiedPayload) {
+    const check = verifySignedSessionTokenDetailed(token);
+    if (!check.ok) {
+      if (check.reason === 'invalid_signature' && isVercelMissingSessionSecret()) {
+        res.status(503).json({
+          error: MISSING_SESSION_SECRET_MSG,
+          code: 'MISSING_SESSION_SECRET',
+        });
+        return;
+      }
       res.status(401).json({ error: 'انتهت صلاحية الجلسة، يرجى إعادة تسجيل الدخول.' });
       return;
     }
+    verifiedPayload = check.payload;
   }
 
   const staffSnap = session?.staffSnapshot || verifiedPayload?.staff || null;
@@ -1856,6 +1899,15 @@ app.use(
     },
   })
 );
+
+// Lightweight health check (never exposes secrets)
+app.get('/api/health', (_req, res) => {
+  res.json({
+    ok: true,
+    isVercel: IS_VERCEL,
+    sessionSecretConfigured: !isVercelMissingSessionSecret(),
+  });
+});
 
 // Public platform metadata
 app.get('/api/public/settings', (_req, res) => {
@@ -1944,6 +1996,7 @@ function issueStaffSession(role, rawName, res) {
     createdAt: now,
     lastLoginAt: now,
   };
+  if (!ensureSessionConfig(res)) return;
   const token = createSession(snapshot.id, snapshot);
   appendLog({
     userId: snapshot.id,
@@ -2100,6 +2153,7 @@ app.post('/api/auth/login', (req, res) => {
     return;
   }
 
+  if (!ensureSessionConfig(res)) return;
   user.lastLoginAt = new Date().toISOString();
   const token = createSession(user.id);
   appendLog({
@@ -2191,6 +2245,7 @@ app.post('/api/auth/register', (req, res) => {
     existing.lastLoginAt = now;
     saveDb(db);
 
+    if (!ensureSessionConfig(res)) return;
     const token = createSession(existing.id);
     appendLog({
       userId: existing.id,
@@ -2231,6 +2286,7 @@ app.post('/api/auth/register', (req, res) => {
   };
   db.users.push(newUser);
   saveDb(db);
+  if (!ensureSessionConfig(res)) return;
   const token = createSession(newUser.id);
   appendLog({
     userId: newUser.id,
@@ -2363,6 +2419,7 @@ app.post('/api/auth/google', async (req, res) => {
     return;
   }
 
+  if (!ensureSessionConfig(res)) return;
   user.lastLoginAt = new Date().toISOString();
   const token = createSession(user.id);
   appendLog({

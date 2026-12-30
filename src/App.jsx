@@ -130,11 +130,17 @@ export default function App() {
   const handleAuthenticated = async (token, nextUser, persist = true) => {
     saveToken(token, persist);
     setSessionNotice('');
-    setUser(nextUser);
-    setActivePage('lessons');
-    setActiveLessonId(null);
-    setInQuizMode(false);
-    await loadCurriculumAndProgress();
+    try {
+      await loadCurriculumAndProgress();
+      setUser(nextUser);
+      setActivePage('lessons');
+      setActiveLessonId(null);
+      setInQuizMode(false);
+    } catch (err) {
+      saveToken(null);
+      setUser(null);
+      throw err;
+    }
   };
 
   const handleLogout = async () => {

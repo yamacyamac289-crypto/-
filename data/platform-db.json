@@ -748,6 +748,118 @@
   ],
   "activityLogs": [
     {
+      "userId": "staff-admin-a44e8f14",
+      "userName": "المدير العام",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-5355",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-30T14:03:55.637Z",
+      "id": "log-7f13838cf7",
+      "dayLabel": "الأربعاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-admin-31d9e3eb",
+      "userName": "المدير العام",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-6059",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-30T14:02:38.868Z",
+      "id": "log-ba60a40b5b",
+      "dayLabel": "الأربعاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-admin-9acb46aa",
+      "userName": "المدير العام",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-4254",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-30T14:02:38.813Z",
+      "id": "log-c03ad6113e",
+      "dayLabel": "الأربعاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-admin-77666710",
+      "userName": "المدير العام",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-9531",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-30T14:02:38.738Z",
+      "id": "log-78016c5bb6",
+      "dayLabel": "الأربعاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-admin-1cb9bcbe",
+      "userName": "المدير العام",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-6126",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-30T14:02:38.668Z",
+      "id": "log-96a16e4b51",
+      "dayLabel": "الأربعاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-admin-4fac7b1e",
+      "userName": "المدير العام",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-3866",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-30T14:02:38.576Z",
+      "id": "log-2a87350c8d",
+      "dayLabel": "الأربعاء",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-admin-9d54d683",
+      "userName": "المدير العام",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-7246",
+      "eventType": "login",
+      "lessonId": null,
+      "lessonTitle": null,
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": null,
+      "timestamp": "2026-12-30T14:01:58.352Z",
+      "id": "log-5fa128d5a4",
+      "dayLabel": "الأربعاء",
+      "syncedToSheet": false
+    },
+    {
       "userId": "staff-editor-a81f6789",
       "userName": "معدل المحتوى",
       "userEmail": "editor@miraj.edu",
@@ -3048,6 +3160,125 @@
         "createdAt": "2026-12-30T11:46:11.553Z",
         "lastLoginAt": "2026-12-30T11:46:11.553Z"
       }
+    },
+    {
+      "token": "miraj.eyJzaWQiOiJmNDE3NjkwMTRlZTc4ZGJjNjZhM2I1OWJmMmI1NDQ4OCIsInVpZCI6InN0YWZmLWFkbWluLTlkNTRkNjgzIiwiaWF0IjoxNzk4NjM5MzE4MzUyLCJleHAiOjE4MTQxOTEzMTgzNTIsInN0YWZmIjp7ImlkIjoic3RhZmYtYWRtaW4tOWQ1NGQ2ODMiLCJuYW1lIjoi2KfZhNmF2K_ZitixINin2YTYudin2YUiLCJlbWFpbCI6ImFkbWluQG1pcmFqLmVkdSIsImFjY2Vzc0NvZGUiOiJBRE0tNzI0NiIsInJvbGUiOiJhZG1pbiIsImFjdGl2ZSI6dHJ1ZSwiY3JlYXRlZEF0IjoiMjAyNi0xMi0zMFQxNDowMTo1OC4zNTJaIiwibGFzdExvZ2luQXQiOiIyMDI2LTEyLTMwVDE0OjAxOjU4LjM1MloifX0.x2HoNU5U6bMXraJXfz90ZTwqwzrF9CPz4IDIBKGriK4",
+      "sid": "f41769014ee78dbc66a3b59bf2b54488",
+      "userId": "staff-admin-9d54d683",
+      "createdAt": "2026-12-30T14:01:58.352Z",
+      "expiresAt": "2027-06-28T14:01:58.352Z",
+      "staffSnapshot": {
+        "id": "staff-admin-9d54d683",
+        "name": "المدير العام",
+        "email": "admin@miraj.edu",
+        "accessCode": "ADM-7246",
+        "role": "admin",
+        "active": true,
+        "createdAt": "2026-12-30T14:01:58.352Z",
+        "lastLoginAt": "2026-12-30T14:01:58.352Z"
+      }
+    },
+    {
+      "token": "miraj.eyJzaWQiOiJmMmFjYjZkNjkyNjA5MDE3MzY1ZmE0MmNkMDNjMDI3NCIsInVpZCI6InN0YWZmLWFkbWluLTRmYWM3YjFlIiwiaWF0IjoxNzk4NjM5MzU4NTc2LCJleHAiOjE4MTQxOTEzNTg1NzYsInN0YWZmIjp7ImlkIjoic3RhZmYtYWRtaW4tNGZhYzdiMWUiLCJuYW1lIjoi2KfZhNmF2K_ZitixINin2YTYudin2YUiLCJlbWFpbCI6ImFkbWluQG1pcmFqLmVkdSIsImFjY2Vzc0NvZGUiOiJBRE0tMzg2NiIsInJvbGUiOiJhZG1pbiIsImFjdGl2ZSI6dHJ1ZSwiY3JlYXRlZEF0IjoiMjAyNi0xMi0zMFQxNDowMjozOC41NzZaIiwibGFzdExvZ2luQXQiOiIyMDI2LTEyLTMwVDE0OjAyOjM4LjU3NloifX0.3IKT9dV6-eYD-js-2JPdWsEd8Ax1W4W5umlQ12qtpYY",
+      "sid": "f2acb6d692609017365fa42cd03c0274",
+      "userId": "staff-admin-4fac7b1e",
+      "createdAt": "2026-12-30T14:02:38.576Z",
+      "expiresAt": "2027-06-28T14:02:38.576Z",
+      "staffSnapshot": {
+        "id": "staff-admin-4fac7b1e",
+        "name": "المدير العام",
+        "email": "admin@miraj.edu",
+        "accessCode": "ADM-3866",
+        "role": "admin",
+        "active": true,
+        "createdAt": "2026-12-30T14:02:38.576Z",
+        "lastLoginAt": "2026-12-30T14:02:38.576Z"
+      }
+    },
+    {
+      "token": "miraj.eyJzaWQiOiI4Mzk1NmQ0ZTNmYmViODU3ZDk3NWM4NmFlNmI3MGE0ZiIsInVpZCI6InN0YWZmLWFkbWluLTFjYjliY2JlIiwiaWF0IjoxNzk4NjM5MzU4NjY4LCJleHAiOjE4MTQxOTEzNTg2NjgsInN0YWZmIjp7ImlkIjoic3RhZmYtYWRtaW4tMWNiOWJjYmUiLCJuYW1lIjoi2KfZhNmF2K_ZitixINin2YTYudin2YUiLCJlbWFpbCI6ImFkbWluQG1pcmFqLmVkdSIsImFjY2Vzc0NvZGUiOiJBRE0tNjEyNiIsInJvbGUiOiJhZG1pbiIsImFjdGl2ZSI6dHJ1ZSwiY3JlYXRlZEF0IjoiMjAyNi0xMi0zMFQxNDowMjozOC42NjhaIiwibGFzdExvZ2luQXQiOiIyMDI2LTEyLTMwVDE0OjAyOjM4LjY2OFoifX0.7Na3O4rR_byHy6cXHPG34wJeywRzEdZqw6KS-8p0hkE",
+      "sid": "83956d4e3fbeb857d975c86ae6b70a4f",
+      "userId": "staff-admin-1cb9bcbe",
+      "createdAt": "2026-12-30T14:02:38.668Z",
+      "expiresAt": "2027-06-28T14:02:38.668Z",
+      "staffSnapshot": {
+        "id": "staff-admin-1cb9bcbe",
+        "name": "المدير العام",
+        "email": "admin@miraj.edu",
+        "accessCode": "ADM-6126",
+        "role": "admin",
+        "active": true,
+        "createdAt": "2026-12-30T14:02:38.668Z",
+        "lastLoginAt": "2026-12-30T14:02:38.668Z"
+      }
+    },
+    {
+      "token": "miraj.eyJzaWQiOiI5YTJlOTIwYjRmNDA4NjZlZDA3MzY0MzhhY2Y5NGUwMSIsInVpZCI6InN0YWZmLWFkbWluLTc3NjY2NzEwIiwiaWF0IjoxNzk4NjM5MzU4NzM4LCJleHAiOjE4MTQxOTEzNTg3MzgsInN0YWZmIjp7ImlkIjoic3RhZmYtYWRtaW4tNzc2NjY3MTAiLCJuYW1lIjoi2KfZhNmF2K_ZitixINin2YTYudin2YUiLCJlbWFpbCI6ImFkbWluQG1pcmFqLmVkdSIsImFjY2Vzc0NvZGUiOiJBRE0tOTUzMSIsInJvbGUiOiJhZG1pbiIsImFjdGl2ZSI6dHJ1ZSwiY3JlYXRlZEF0IjoiMjAyNi0xMi0zMFQxNDowMjozOC43MzhaIiwibGFzdExvZ2luQXQiOiIyMDI2LTEyLTMwVDE0OjAyOjM4LjczOFoifX0.ju7H1S7kieqBzh2AeGdWEebWL21kx7Bgxh9XhEpcKlU",
+      "sid": "9a2e920b4f40866ed0736438acf94e01",
+      "userId": "staff-admin-77666710",
+      "createdAt": "2026-12-30T14:02:38.738Z",
+      "expiresAt": "2027-06-28T14:02:38.738Z",
+      "staffSnapshot": {
+        "id": "staff-admin-77666710",
+        "name": "المدير العام",
+        "email": "admin@miraj.edu",
+        "accessCode": "ADM-9531",
+        "role": "admin",
+        "active": true,
+        "createdAt": "2026-12-30T14:02:38.738Z",
+        "lastLoginAt": "2026-12-30T14:02:38.738Z"
+      }
+    },
+    {
+      "token": "miraj.eyJzaWQiOiJiMjFlZmM3Y2IxNjM1NjRlYzhkYzU0N2M0MTZmMTRkYyIsInVpZCI6InN0YWZmLWFkbWluLTlhY2I0NmFhIiwiaWF0IjoxNzk4NjM5MzU4ODEzLCJleHAiOjE4MTQxOTEzNTg4MTMsInN0YWZmIjp7ImlkIjoic3RhZmYtYWRtaW4tOWFjYjQ2YWEiLCJuYW1lIjoi2KfZhNmF2K_ZitixINin2YTYudin2YUiLCJlbWFpbCI6ImFkbWluQG1pcmFqLmVkdSIsImFjY2Vzc0NvZGUiOiJBRE0tNDI1NCIsInJvbGUiOiJhZG1pbiIsImFjdGl2ZSI6dHJ1ZSwiY3JlYXRlZEF0IjoiMjAyNi0xMi0zMFQxNDowMjozOC44MTNaIiwibGFzdExvZ2luQXQiOiIyMDI2LTEyLTMwVDE0OjAyOjM4LjgxM1oifX0.mED52K3rRo6F070QD2OZjJziDufI98Sg2_-2lX8Pwig",
+      "sid": "b21efc7cb163564ec8dc547c416f14dc",
+      "userId": "staff-admin-9acb46aa",
+      "createdAt": "2026-12-30T14:02:38.813Z",
+      "expiresAt": "2027-06-28T14:02:38.813Z",
+      "staffSnapshot": {
+        "id": "staff-admin-9acb46aa",
+        "name": "المدير العام",
+        "email": "admin@miraj.edu",
+        "accessCode": "ADM-4254",
+        "role": "admin",
+        "active": true,
+        "createdAt": "2026-12-30T14:02:38.813Z",
+        "lastLoginAt": "2026-12-30T14:02:38.813Z"
+      }
+    },
+    {
+      "token": "miraj.eyJzaWQiOiI1OGRmZWJkZmEwN2NiZDQ1OWUyNWVhOGUyMDViNDU2OSIsInVpZCI6InN0YWZmLWFkbWluLTMxZDllM2ViIiwiaWF0IjoxNzk4NjM5MzU4ODY4LCJleHAiOjE4MTQxOTEzNTg4NjgsInN0YWZmIjp7ImlkIjoic3RhZmYtYWRtaW4tMzFkOWUzZWIiLCJuYW1lIjoi2KfZhNmF2K_ZitixINin2YTYudin2YUiLCJlbWFpbCI6ImFkbWluQG1pcmFqLmVkdSIsImFjY2Vzc0NvZGUiOiJBRE0tNjA1OSIsInJvbGUiOiJhZG1pbiIsImFjdGl2ZSI6dHJ1ZSwiY3JlYXRlZEF0IjoiMjAyNi0xMi0zMFQxNDowMjozOC44NjhaIiwibGFzdExvZ2luQXQiOiIyMDI2LTEyLTMwVDE0OjAyOjM4Ljg2OFoifX0.nrOC4EZwHC9HOaxxgGjvOv8c-wpyXSv5Har2QekKZzk",
+      "sid": "58dfebdfa07cbd459e25ea8e205b4569",
+      "userId": "staff-admin-31d9e3eb",
+      "createdAt": "2026-12-30T14:02:38.868Z",
+      "expiresAt": "2027-06-28T14:02:38.868Z",
+      "staffSnapshot": {
+        "id": "staff-admin-31d9e3eb",
+        "name": "المدير العام",
+        "email": "admin@miraj.edu",
+        "accessCode": "ADM-6059",
+        "role": "admin",
+        "active": true,
+        "createdAt": "2026-12-30T14:02:38.868Z",
+        "lastLoginAt": "2026-12-30T14:02:38.868Z"
+      }
+    },
+    {
+      "token": "miraj.eyJzaWQiOiIwN2I5OTUxMzkxYzk2ZjU0OGFhNjhjNGVjNTgzYmFjYiIsInVpZCI6InN0YWZmLWFkbWluLWE0NGU4ZjE0IiwiaWF0IjoxNzk4NjM5NDM1NjM3LCJleHAiOjE4MTQxOTE0MzU2MzcsInN0YWZmIjp7ImlkIjoic3RhZmYtYWRtaW4tYTQ0ZThmMTQiLCJuYW1lIjoi2KfZhNmF2K_ZitixINin2YTYudin2YUiLCJlbWFpbCI6ImFkbWluQG1pcmFqLmVkdSIsImFjY2Vzc0NvZGUiOiJBRE0tNTM1NSIsInJvbGUiOiJhZG1pbiIsImFjdGl2ZSI6dHJ1ZSwiY3JlYXRlZEF0IjoiMjAyNi0xMi0zMFQxNDowMzo1NS42MzdaIiwibGFzdExvZ2luQXQiOiIyMDI2LTEyLTMwVDE0OjAzOjU1LjYzN1oifX0.to6WUOJSYNvkLf4kSw43Cd3QoMKqpZOYlLb0vPw4_9A",
+      "sid": "07b9951391c96f548aa68c4ec583bacb",
+      "userId": "staff-admin-a44e8f14",
+      "createdAt": "2026-12-30T14:03:55.637Z",
+      "expiresAt": "2027-06-28T14:03:55.637Z",
+      "staffSnapshot": {
+        "id": "staff-admin-a44e8f14",
+        "name": "المدير العام",
+        "email": "admin@miraj.edu",
+        "accessCode": "ADM-5355",
+        "role": "admin",
+        "active": true,
+        "createdAt": "2026-12-30T14:03:55.637Z",
+        "lastLoginAt": "2026-12-30T14:03:55.637Z"
+      }
     }
   ],
   "rolePasscodes": {
@@ -3083,5 +3314,6 @@
       "createdAt": "2026-12-27T21:04:59.613Z",
       "updatedAt": "2026-12-29T21:30:52.844Z"
     }
-  ]
+  ],
+  "revokedSessionIds": []
 }
