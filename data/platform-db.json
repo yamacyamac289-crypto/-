@@ -686,6 +686,17 @@
       "completed": true,
       "firstWatchedAt": "2026-12-29T21:12:34.182Z",
       "lastWatchedAt": "2026-12-29T21:13:00.130Z"
+    },
+    {
+      "userId": "staff-admin-b81ce1f4",
+      "lessonId": "les-5",
+      "maxSeconds": 45,
+      "lastSeconds": 0.937955,
+      "durationSeconds": 45,
+      "percent": 100,
+      "completed": true,
+      "firstWatchedAt": "2026-12-31T20:53:56.166Z",
+      "lastWatchedAt": "2026-12-31T20:53:56.166Z"
     }
   ],
   "quizAttempts": [
@@ -747,6 +758,38 @@
     }
   ],
   "activityLogs": [
+    {
+      "userId": "staff-admin-b81ce1f4",
+      "userName": "المدير العام",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-3347",
+      "eventType": "video_completed",
+      "lessonId": "les-5",
+      "lessonTitle": "الدرس الخامس: المراجعة التكاملية وربط المفاهيم",
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": 45,
+      "timestamp": "2026-12-31T20:53:56.166Z",
+      "id": "log-4cd738fda1",
+      "dayLabel": "الخميس",
+      "syncedToSheet": false
+    },
+    {
+      "userId": "staff-admin-b81ce1f4",
+      "userName": "المدير العام",
+      "userEmail": "admin@miraj.edu",
+      "accessCode": "ADM-3347",
+      "eventType": "video_started",
+      "lessonId": "les-5",
+      "lessonTitle": "الدرس الخامس: المراجعة التكاملية وربط المفاهيم",
+      "quizTitle": null,
+      "scorePercent": null,
+      "durationSeconds": 1,
+      "timestamp": "2026-12-31T20:53:56.166Z",
+      "id": "log-5f42410ab3",
+      "dayLabel": "الخميس",
+      "syncedToSheet": false
+    },
     {
       "userId": "staff-admin-a44e8f14",
       "userName": "المدير العام",
@@ -3315,5 +3358,9 @@
       "updatedAt": "2026-12-29T21:30:52.844Z"
     }
   ],
-  "revokedSessionIds": []
+  "revokedSessionIds": [],
+  "meta": {
+    "curriculumVersion": 1,
+    "updatedAt": "2026-12-31T20:56:33.040Z"
+  }
 }

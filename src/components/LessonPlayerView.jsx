@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BookmarkCheck,
+  Check,
   CheckCircle2,
   Download,
   ExternalLink,
@@ -11,6 +12,7 @@ import {
   HardDrive,
   History,
   Image as ImageIcon,
+  Link2,
   Maximize2,
   Minus,
   Pause,
@@ -129,6 +131,7 @@ export function LessonPlayerView({
   const [ytApiReady, setYtApiReady] = useState(false);
   const [ytApiFailed, setYtApiFailed] = useState(false);
   const [ytStateLabel, setYtStateLabel] = useState('idle');
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const resolvedVideo = useMemo(
     () => resolveVideoSource(lesson.videoUrl, initialStartSeconds),
@@ -891,12 +894,46 @@ export function LessonPlayerView({
           {t(lang, 'backToRoadmap')}
         </button>
 
-        {category && (
-          <span className="text-xs text-slate-500 dark:text-slate-400">
-            {pickText(category.title, lang)} · {t(lang, 'lessonLabel')} {lesson.lectureNumber}
-            {resolvedVideo.label ? ` · ${resolvedVideo.label}` : ''}
-          </span>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {category && (
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              {pickText(category.title, lang)} · {t(lang, 'lessonLabel')} {lesson.lectureNumber}
+              {resolvedVideo.label ? ` · ${resolvedVideo.label}` : ''}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={async () => {
+              const link = `${window.location.origin}/?lesson=${encodeURIComponent(lesson.id)}`;
+              try {
+                if (navigator.clipboard && window.isSecureContext) {
+                  await navigator.clipboard.writeText(link);
+                } else {
+                  const ta = document.createElement('textarea');
+                  ta.value = link;
+                  ta.style.position = 'fixed';
+                  ta.style.opacity = '0';
+                  document.body.appendChild(ta);
+                  ta.select();
+                  document.execCommand('copy');
+                  ta.remove();
+                }
+                setCopiedLink(true);
+                window.setTimeout(() => setCopiedLink(false), 2200);
+              } catch {
+                // Ignore clipboard denial
+              }
+            }}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+          >
+            {copiedLink ? <Check className="w-3.5 h-3.5 text-teal-600" /> : <Link2 className="w-3.5 h-3.5" />}
+            <span>
+              {copiedLink
+                ? localized(lang, 'تم نسخ الرابط', 'Link copied', 'Enlace copiado')
+                : localized(lang, 'مشاركة الرابط', 'Share link', 'Compartir')}
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Centered Title Directly Above Video */}

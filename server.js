@@ -1535,6 +1535,13 @@ function loadDb() {
         }));
       migrated = true;
     }
+    if (!parsed.meta || typeof parsed.meta !== 'object') {
+      parsed.meta = {
+        curriculumVersion: 1,
+        updatedAt: new Date().toISOString(),
+      };
+      migrated = true;
+    }
     if (migrated) saveDb(parsed);
     return parsed;
   } catch (err) {
@@ -1546,6 +1553,28 @@ function loadDb() {
 }
 
 let db = loadDb();
+
+function getCurriculumMeta() {
+  if (!db.meta || typeof db.meta !== 'object') {
+    db.meta = {
+      curriculumVersion: 1,
+      updatedAt: new Date().toISOString(),
+    };
+  }
+  return {
+    version: Number(db.meta.curriculumVersion) || 1,
+    updatedAt: db.meta.updatedAt || new Date().toISOString(),
+  };
+}
+
+function touchCurriculumVersion() {
+  const curr = getCurriculumMeta();
+  db.meta = {
+    curriculumVersion: curr.version + 1,
+    updatedAt: new Date().toISOString(),
+  };
+  return db.meta;
+}
 
 function publicUser(user) {
   return {
@@ -1883,6 +1912,17 @@ function requireRole(roles) {
 
 const app = express();
 app.set('trust proxy', 1);
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
+app.use('/api', (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  next();
+});
 app.use(express.json({ limit: '28mb' }));
 
 // Serve uploaded PDFs, images, and local videos safely
@@ -1902,20 +1942,34 @@ app.use(
 
 // Lightweight health check (never exposes secrets)
 app.get('/api/health', (_req, res) => {
+  const meta = getCurriculumMeta();
   res.json({
     ok: true,
     isVercel: IS_VERCEL,
+    storageMode: IS_VERCEL ? 'ephemeral-vercel' : 'persistent-disk',
     sessionSecretConfigured: !isVercelMissingSessionSecret(),
+    curriculumVersion: meta.version,
+    updatedAt: meta.updatedAt,
   });
+});
+
+// Ultra-lightweight live version poll so open links sync edits within seconds
+app.get('/api/curriculum/version', (_req, res) => {
+  const meta = getCurriculumMeta();
+  res.json(meta);
 });
 
 // Public platform metadata
 app.get('/api/public/settings', (_req, res) => {
   const googleClientId = getActiveGoogleClientId();
+  const meta = getCurriculumMeta();
   res.json({
     settings: db.settings,
     googleAuthEnabled: Boolean(googleClientId),
     googleClientId,
+    storageMode: IS_VERCEL ? 'ephemeral-vercel' : 'persistent-disk',
+    curriculumVersion: meta.version,
+    updatedAt: meta.updatedAt,
   });
 });
 
@@ -2453,7 +2507,14 @@ app.get('/api/curriculum', requireAuth, (req, res) => {
     .sort((a, b) => a.order - b.order)
     .map((lesson) => (isStaff ? { ...lesson, attachments: lesson.attachments || [] } : sanitizeLessonForStudent(lesson)));
 
-  res.json({ categories, lessons, settings: db.settings });
+  const meta = getCurriculumMeta();
+  res.json({
+    categories,
+    lessons,
+    settings: db.settings,
+    curriculumVersion: meta.version,
+    updatedAt: meta.updatedAt,
+  });
 });
 
 // Current User Progress
@@ -2963,8 +3024,9 @@ app.post('/api/editor/categories', requireAuth, requireRole(['editor', 'admin'])
     hidden: Boolean(req.body?.hidden),
   };
   db.categories.push(cat);
+  const meta = touchCurriculumVersion();
   saveDb(db);
-  res.status(201).json({ category: cat });
+  res.status(201).json({ category: cat, curriculumVersion: meta.curriculumVersion });
 });
 
 app.put('/api/editor/categories/:id', requireAuth, requireRole(['editor', 'admin']), (req, res) => {
@@ -2978,16 +3040,22 @@ app.put('/api/editor/categories/:id', requireAuth, requireRole(['editor', 'admin
   if (req.body?.imageUrl !== undefined) cat.imageUrl = safeUrl(req.body.imageUrl) || cat.imageUrl;
   if (req.body?.order !== undefined && Number.isFinite(Number(req.body.order))) cat.order = Number(req.body.order);
   if (req.body?.hidden !== undefined) cat.hidden = Boolean(req.body.hidden);
+  const meta = touchCurriculumVersion();
   saveDb(db);
-  res.json({ category: cat });
+  res.json({ category: cat, curriculumVersion: meta.curriculumVersion });
 });
 
 app.delete('/api/editor/categories/:id', requireAuth, requireRole(['editor', 'admin']), (req, res) => {
   const id = req.params.id;
+  if (!db.categories.some((c) => c.id === id)) {
+    res.status(404).json({ error: 'المسار غير موجود.' });
+    return;
+  }
   db.categories = db.categories.filter((c) => c.id !== id);
   db.lessons = db.lessons.filter((l) => l.categoryId !== id);
+  const meta = touchCurriculumVersion();
   saveDb(db);
-  res.json({ ok: true });
+  res.json({ ok: true, curriculumVersion: meta.curriculumVersion });
 });
 
 // Editor & Admin: Customize platform branding (logo, hero image, headings, texts, colors)
@@ -3008,8 +3076,9 @@ app.put('/api/editor/branding', requireAuth, requireRole(['editor', 'admin']), (
   if (body.branding && typeof body.branding === 'object') {
     db.settings.branding = mergeBranding(db.settings.branding, body.branding);
   }
+  const meta = touchCurriculumVersion();
   saveDb(db);
-  res.json({ settings: db.settings });
+  res.json({ settings: db.settings, curriculumVersion: meta.curriculumVersion });
 });
 
 app.post('/api/editor/branding/reset', requireAuth, requireRole(['editor', 'admin']), (_req, res) => {
@@ -3020,8 +3089,9 @@ app.post('/api/editor/branding/reset', requireAuth, requireRole(['editor', 'admi
   db.settings.platformNameEn = 'Miraj Open Academy';
   db.settings.platformNameEs = 'Academia Abierta Miraj';
   db.settings.branding = createDefaultBranding();
+  const meta = touchCurriculumVersion();
   saveDb(db);
-  res.json({ settings: db.settings });
+  res.json({ settings: db.settings, curriculumVersion: meta.curriculumVersion });
 });
 
 function sanitizeQuestions(rawQuestions) {
@@ -3082,8 +3152,9 @@ app.post('/api/editor/lessons', requireAuth, requireRole(['editor', 'admin']), (
     questions: sanitizeQuestions(req.body?.questions),
   };
   db.lessons.push(lesson);
+  const meta = touchCurriculumVersion();
   saveDb(db);
-  res.status(201).json({ lesson });
+  res.status(201).json({ lesson, curriculumVersion: meta.curriculumVersion });
 });
 
 app.put('/api/editor/lessons/:id', requireAuth, requireRole(['editor', 'admin']), (req, res) => {
@@ -3123,17 +3194,23 @@ app.put('/api/editor/lessons/:id', requireAuth, requireRole(['editor', 'admin'])
   }
   if (req.body?.questions !== undefined) lesson.questions = sanitizeQuestions(req.body.questions);
 
+  const meta = touchCurriculumVersion();
   saveDb(db);
-  res.json({ lesson });
+  res.json({ lesson, curriculumVersion: meta.curriculumVersion });
 });
 
 app.delete('/api/editor/lessons/:id', requireAuth, requireRole(['editor', 'admin']), (req, res) => {
   const id = req.params.id;
+  if (!db.lessons.some((l) => l.id === id)) {
+    res.status(404).json({ error: 'الدرس غير موجود.' });
+    return;
+  }
   db.lessons = db.lessons.filter((l) => l.id !== id);
   db.videoProgress = db.videoProgress.filter((vp) => vp.lessonId !== id);
   db.quizAttempts = db.quizAttempts.filter((qa) => qa.lessonId !== id);
+  const meta = touchCurriculumVersion();
   saveDb(db);
-  res.json({ ok: true });
+  res.json({ ok: true, curriculumVersion: meta.curriculumVersion });
 });
 
 // Admin: Users & Codes
@@ -3281,8 +3358,9 @@ app.put('/api/admin/sheets', requireAuth, requireRole(['admin']), (req, res) => 
       db.settings.googleClientId = sanitizeText(s.googleClientId, 200);
     }
   }
+  const meta = touchCurriculumVersion();
   saveDb(db);
-  res.json({ sheetsConfig: db.sheetsConfig, settings: db.settings });
+  res.json({ sheetsConfig: db.sheetsConfig, settings: db.settings, curriculumVersion: meta.curriculumVersion });
 });
 
 // Admin: Update shared role passcodes (Monitor / Editor / Admin)

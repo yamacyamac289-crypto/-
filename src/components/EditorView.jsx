@@ -1,10 +1,58 @@
 import { useRef, useState } from 'react';
-import { Eye, EyeOff, FileText, Image as ImageIcon, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Eye, EyeOff, FileText, Image as ImageIcon, Link2, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import { formatFileSize, pickText, t } from '../i18n.js';
 import { apiFetch, readFileAsBase64 } from '../utils/api.js';
 import { resolveVideoSource } from '../utils/videoUrl.js';
 import { ApprovedStudentsPanel } from './ApprovedStudentsPanel.jsx';
 import { BrandingPanel } from './BrandingPanel.jsx';
+
+const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+
+function detectLocalVideoDuration(file) {
+  return new Promise((resolve) => {
+    try {
+      const objUrl = URL.createObjectURL(file);
+      const vid = document.createElement('video');
+      vid.preload = 'metadata';
+      const cleanup = (val) => {
+        URL.revokeObjectURL(objUrl);
+        resolve(val);
+      };
+      vid.onloadedmetadata = () => {
+        const d = Number(vid.duration);
+        cleanup(Number.isFinite(d) && d > 1 ? Math.round(d) : null);
+      };
+      vid.onerror = () => cleanup(null);
+      vid.src = objUrl;
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+async function copyTextSafe(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fallback below
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 const IMAGE_CHOICES = [
   { label: 'Foundations / الأساسيات', url: '/src/assets/images/track_foundations_1798577945595.jpg' },
@@ -13,7 +61,15 @@ const IMAGE_CHOICES = [
   { label: 'Open Academy / أكاديمية', url: '/src/assets/images/hero_academy_learning_1798577945214.jpg' },
 ];
 
-export function EditorView({ lang, categories, lessons, settings, onSettingsUpdated, onCurriculumChanged }) {
+export function EditorView({
+  lang,
+  categories,
+  lessons,
+  settings,
+  storageMode = 'persistent-disk',
+  onSettingsUpdated,
+  onCurriculumChanged,
+}) {
   const [editorTab, setEditorTab] = useState('curriculum'); // 'curriculum' | 'branding' | 'allowlist'
   const [editingCat, setEditingCat] = useState(null);
   const [editingLesson, setEditingLesson] = useState(null);
@@ -22,10 +78,33 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
   const [uploadingFile, setUploadingFile] = useState(false);
   const [uploadingCatImage, setUploadingCatImage] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [modalNotice, setModalNotice] = useState(null);
+  const [copiedId, setCopiedId] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(null);
   const videoUploadRef = useRef(null);
   const attachUploadRef = useRef(null);
   const catImageUploadRef = useRef(null);
+
+  const showNotice = (text, kind = 'success') => setNotice({ kind, text });
+  const showModalNotice = (text, kind = 'success') => setModalNotice({ kind, text });
+
+  const handleCopyShareLink = async (lessonId = null) => {
+    const base = window.location.origin;
+    const shareUrl = lessonId ? `${base}/?lesson=${encodeURIComponent(lessonId)}` : `${base}/`;
+    const ok = await copyTextSafe(shareUrl);
+    if (ok) {
+      setCopiedId(lessonId || 'platform');
+      window.setTimeout(() => setCopiedId(''), 2500);
+      showNotice(
+        lang === 'ar'
+          ? `تم نسخ الرابط الدائم: ${shareUrl}`
+          : `Permanent link copied: ${shareUrl}`,
+        'success'
+      );
+    } else {
+      showNotice(shareUrl, 'success');
+    }
+  };
 
   const openNewCategory = () => {
     setEditingCat({
@@ -61,10 +140,31 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
 
   const handleUploadVideoFile = async (file) => {
     if (!file || !editingLesson) return;
+    if (!['video/mp4', 'video/webm'].includes(file.type)) {
+      showModalNotice(
+        lang === 'ar'
+          ? 'صيغة الفيديو غير مدعومة للرفع المباشر. استخدم MP4 أو WebM أو ضع رابط يوتيوب / Google Drive.'
+          : 'Unsupported video format. Use MP4/WebM or a YouTube / Google Drive link.',
+        'error'
+      );
+      return;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      showModalNotice(
+        lang === 'ar'
+          ? 'حجم الفيديو أكبر من 20 ميجابايت. ارفعه على YouTube أو Google Drive وضع الرابط هنا ليعمل بسرعة للجميع بدون حد للحجم.'
+          : 'Video exceeds 20 MB. Upload it to YouTube or Google Drive and paste the link here.',
+        'error'
+      );
+      return;
+    }
     setUploadingVideo(true);
-    setNotice(null);
+    setModalNotice(null);
     try {
-      const dataBase64 = await readFileAsBase64(file);
+      const [detectedDuration, dataBase64] = await Promise.all([
+        detectLocalVideoDuration(file),
+        readFileAsBase64(file),
+      ]);
       const res = await apiFetch('/api/editor/upload', {
         method: 'POST',
         body: JSON.stringify({
@@ -73,14 +173,24 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
           dataBase64,
         }),
       });
-      setEditingLesson({
-        ...editingLesson,
-        videoType: 'direct',
-        videoUrl: res.file.url,
-      });
-      setNotice(lang === 'ar' ? `تم رفع الفيديو بنجاح: ${file.name}` : `Video uploaded: ${file.name}`);
+      setEditingLesson((prev) =>
+        prev
+          ? {
+              ...prev,
+              videoType: 'direct',
+              videoUrl: res.file.url,
+              durationSeconds: detectedDuration || prev.durationSeconds,
+            }
+          : prev
+      );
+      showModalNotice(
+        lang === 'ar'
+          ? `تم رفع الفيديو (${file.name}) بنجاح — اضغط «حفظ» لتثبيته وإتاحته فوراً عبر الرابط.`
+          : `Video uploaded: ${file.name} — click Save to publish.`,
+        'success'
+      );
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : 'Upload failed');
+      showModalNotice(err instanceof Error ? err.message : 'Upload failed', 'error');
     } finally {
       setUploadingVideo(false);
     }
@@ -88,8 +198,17 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
 
   const handleUploadAttachment = async (file) => {
     if (!file || !editingLesson) return;
+    if (file.size > MAX_UPLOAD_BYTES) {
+      showModalNotice(
+        lang === 'ar'
+          ? 'حجم الملف أكبر من 20 ميجابايت. يرجى ضغط الملف أو مشاركة رابط Google Drive.'
+          : 'File exceeds 20 MB. Compress it or paste a Google Drive link.',
+        'error'
+      );
+      return;
+    }
     setUploadingFile(true);
-    setNotice(null);
+    setModalNotice(null);
     try {
       const dataBase64 = await readFileAsBase64(file);
       const res = await apiFetch('/api/editor/upload', {
@@ -100,14 +219,22 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
           dataBase64,
         }),
       });
-      const current = Array.isArray(editingLesson.attachments) ? editingLesson.attachments : [];
-      setEditingLesson({
-        ...editingLesson,
-        attachments: [...current, res.file],
-      });
-      setNotice(lang === 'ar' ? `تم إرفاق الملف بنجاح: ${file.name}` : `Attachment uploaded: ${file.name}`);
+      setEditingLesson((prev) =>
+        prev
+          ? {
+              ...prev,
+              attachments: [...(Array.isArray(prev.attachments) ? prev.attachments : []), res.file],
+            }
+          : prev
+      );
+      showModalNotice(
+        lang === 'ar'
+          ? `تم إرفاق الملف بنجاح: ${file.name} — اضغط «حفظ» لتثبيته.`
+          : `Attachment uploaded: ${file.name} — click Save to publish.`,
+        'success'
+      );
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : 'Upload failed');
+      showModalNotice(err instanceof Error ? err.message : 'Upload failed', 'error');
     } finally {
       setUploadingFile(false);
     }
@@ -116,11 +243,15 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
   const handleUploadCategoryImage = async (file) => {
     if (!file || !editingCat) return;
     if (!file.type.startsWith('image/')) {
-      setNotice(lang === 'ar' ? 'يرجى اختيار ملف صورة فقط.' : 'Please select an image file.');
+      showModalNotice(lang === 'ar' ? 'يرجى اختيار ملف صورة فقط.' : 'Please select an image file.', 'error');
+      return;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      showModalNotice(lang === 'ar' ? 'حجم الصورة يجب ألا يتجاوز 20 ميجابايت.' : 'Image must be under 20 MB.', 'error');
       return;
     }
     setUploadingCatImage(true);
-    setNotice(null);
+    setModalNotice(null);
     try {
       const dataBase64 = await readFileAsBase64(file);
       const res = await apiFetch('/api/editor/upload', {
@@ -131,27 +262,35 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
           dataBase64,
         }),
       });
-      setEditingCat({ ...editingCat, imageUrl: res.file.url });
-      setNotice(lang === 'ar' ? `تم رفع صورة المسار: ${file.name}` : `Track image uploaded: ${file.name}`);
+      setEditingCat((prev) => (prev ? { ...prev, imageUrl: res.file.url } : prev));
+      showModalNotice(
+        lang === 'ar'
+          ? `تم رفع صورة المسار: ${file.name} — اضغط «حفظ» لتثبيتها.`
+          : `Track image uploaded: ${file.name}`,
+        'success'
+      );
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : 'Upload failed');
+      showModalNotice(err instanceof Error ? err.message : 'Upload failed', 'error');
     } finally {
       setUploadingCatImage(false);
     }
   };
 
   const removeAttachment = (attId) => {
-    if (!editingLesson) return;
-    setEditingLesson({
-      ...editingLesson,
-      attachments: (editingLesson.attachments || []).filter((a) => a.id !== attId),
-    });
+    setEditingLesson((prev) =>
+      prev
+        ? {
+            ...prev,
+            attachments: (prev.attachments || []).filter((a) => a.id !== attId),
+          }
+        : prev
+    );
   };
 
   const saveCategory = async () => {
     if (!editingCat) return;
     setSaving(true);
-    setNotice(null);
+    setModalNotice(null);
     try {
       if (editingCat.id) {
         await apiFetch(`/api/editor/categories/${editingCat.id}`, {
@@ -166,9 +305,14 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
       }
       setEditingCat(null);
       await onCurriculumChanged();
-      setNotice(lang === 'ar' ? 'تم حفظ المسار بنجاح.' : 'Track saved successfully.');
+      showNotice(
+        lang === 'ar'
+          ? 'تم حفظ المسار بنجاح — التعديل يظهر تلقائياً لكل من يفتح الرابط خلال ثوانٍ.'
+          : 'Track saved and synced live.',
+        'success'
+      );
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : 'Save failed');
+      showModalNotice(err instanceof Error ? err.message : 'Save failed', 'error');
     } finally {
       setSaving(false);
     }
@@ -177,24 +321,32 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
   const saveLesson = async () => {
     if (!editingLesson) return;
     setSaving(true);
-    setNotice(null);
+    setModalNotice(null);
     try {
+      let savedLesson;
       if (editingLesson.id) {
-        await apiFetch(`/api/editor/lessons/${editingLesson.id}`, {
+        const res = await apiFetch(`/api/editor/lessons/${editingLesson.id}`, {
           method: 'PUT',
           body: JSON.stringify(editingLesson),
         });
+        savedLesson = res.lesson;
       } else {
-        await apiFetch('/api/editor/lessons', {
+        const res = await apiFetch('/api/editor/lessons', {
           method: 'POST',
           body: JSON.stringify(editingLesson),
         });
+        savedLesson = res.lesson;
       }
       setEditingLesson(null);
       await onCurriculumChanged();
-      setNotice(lang === 'ar' ? 'تم حفظ الدرس والملفات والاختبار بنجاح.' : 'Lesson saved successfully.');
+      showNotice(
+        lang === 'ar'
+          ? `تم حفظ الدرس بنجاح${savedLesson?.id ? ' — الرابط الدائم ثابت ولم يتغير وسيظهر التعديل فوراً للجميع.' : '.'}`
+          : 'Lesson saved — permanent link stays unchanged and updates live.',
+        'success'
+      );
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : 'Save failed');
+      showModalNotice(err instanceof Error ? err.message : 'Save failed', 'error');
     } finally {
       setSaving(false);
     }
@@ -208,7 +360,7 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
       });
       await onCurriculumChanged();
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : 'Update failed');
+      showNotice(err instanceof Error ? err.message : 'Update failed', 'error');
     }
   };
 
@@ -220,7 +372,7 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
       });
       await onCurriculumChanged();
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : 'Update failed');
+      showNotice(err instanceof Error ? err.message : 'Update failed', 'error');
     }
   };
 
@@ -234,9 +386,10 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
       }
       setConfirmDelete(null);
       await onCurriculumChanged();
+      showNotice(lang === 'ar' ? 'تم الحذف وتحديث المنصة للجميع.' : 'Deleted and updated live.', 'success');
     } catch (err) {
       setConfirmDelete(null);
-      setNotice(err instanceof Error ? err.message : 'Delete failed');
+      showNotice(err instanceof Error ? err.message : 'Delete failed', 'error');
     }
   };
 
@@ -298,14 +451,31 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
         </div>
 
         {editorTab === 'curriculum' && (
-          <button
-            type="button"
-            onClick={openNewCategory}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold cursor-pointer whitespace-nowrap"
-          >
-            <Plus className="w-4 h-4" />
-            {t(lang, 'addCategory')}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleCopyShareLink(null)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium cursor-pointer whitespace-nowrap"
+            >
+              {copiedId === 'platform' ? <Check className="w-4 h-4 text-teal-600" /> : <Copy className="w-4 h-4" />}
+              <span>
+                {copiedId === 'platform'
+                  ? lang === 'ar' ? 'تم النسخ' : 'Copied'
+                  : lang === 'ar' ? 'نسخ رابط المنصة' : 'Copy Link'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setModalNotice(null);
+                openNewCategory();
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4" />
+              {t(lang, 'addCategory')}
+            </button>
+          </div>
         )}
       </div>
 
@@ -342,9 +512,32 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
         <ApprovedStudentsPanel lang={lang} />
       ) : (
         <>
+          {storageMode === 'ephemeral-vercel' ? (
+            <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 px-4 py-3 text-xs sm:text-sm text-amber-900 dark:text-amber-200 leading-relaxed">
+              {lang === 'ar'
+                ? 'تنبيه مهم لاستضافة Vercel: مساحة /tmp على Vercel مؤقتة وتُمسح عند إعادة التشغيل. لبقاء المواد والفيديوهات محفوظة بشكل دائم أمام كل من يملك الرابط، استخدم روابط YouTube أو Google Drive للفيديوهات، أو استضف المنصة على خادم بقرص دائم (مثل AI Studio / Cloud Run).'
+                : 'Vercel serverless note: /tmp storage is ephemeral. Use YouTube/Google Drive links or a persistent server for permanent uploaded files.'}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 px-4 py-3 flex items-center gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+              <CheckCircle2 className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
+              <span>
+                {lang === 'ar'
+                  ? 'الحفظ الدائم مفعّل: أي درس أو فيديو أو ملف تحفظه يبقى موجوداً بعد خروجك، وتظهر التعديلات تلقائياً لكل من يفتح الرابط خلال ثوانٍ دون تغيير الرابط.'
+                  : 'Persistent saving active: uploaded files and edits remain saved after you leave and sync live across all open links.'}
+              </span>
+            </div>
+          )}
+
           {notice && (
-            <div className="rounded-lg border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/40 px-4 py-3 text-sm text-teal-900 dark:text-teal-200">
-              {notice}
+            <div
+              className={`rounded-lg border px-4 py-3 text-sm ${
+                notice.kind === 'error'
+                  ? 'border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200'
+                  : 'border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200'
+              }`}
+            >
+              {notice.text}
             </div>
           )}
 
@@ -447,7 +640,23 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
                         <div className="flex items-center gap-2 shrink-0">
                           <button
                             type="button"
-                            onClick={() => setEditingLesson(JSON.parse(JSON.stringify(lesson)))}
+                            onClick={() => void handleCopyShareLink(lesson.id)}
+                            title={lang === 'ar' ? 'نسخ رابط الدرس الدائم' : 'Copy permanent lesson link'}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                          >
+                            {copiedId === lesson.id ? (
+                              <Check className="w-3.5 h-3.5 text-teal-600" />
+                            ) : (
+                              <Link2 className="w-3.5 h-3.5" />
+                            )}
+                            <span>{copiedId === lesson.id ? (lang === 'ar' ? 'نُسخ' : 'Copied') : lang === 'ar' ? 'الرابط' : 'Link'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setModalNotice(null);
+                              setEditingLesson(JSON.parse(JSON.stringify(lesson)));
+                            }}
                             className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                           >
                             {t(lang, 'edit')}
@@ -502,6 +711,18 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
                 <X className="w-5 h-5" />
               </button>
             </div>
+
+            {modalNotice && (
+              <div
+                className={`rounded-lg border px-3.5 py-2.5 text-xs sm:text-sm ${
+                  modalNotice.kind === 'error'
+                    ? 'border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200'
+                    : 'border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200'
+                }`}
+              >
+                {modalNotice.text}
+              </div>
+            )}
 
             <div className="space-y-3 text-sm">
               <div>
@@ -682,6 +903,18 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
               </button>
             </div>
 
+            {modalNotice && (
+              <div
+                className={`rounded-lg border px-3.5 py-2.5 text-xs sm:text-sm ${
+                  modalNotice.kind === 'error'
+                    ? 'border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200'
+                    : 'border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-200'
+                }`}
+              >
+                {modalNotice.text}
+              </div>
+            )}
+
             <div className="space-y-4 text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div className="sm:col-span-2">
@@ -817,7 +1050,11 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
                     type="file"
                     accept="video/mp4,video/webm"
                     className="hidden"
-                    onChange={(e) => void handleUploadVideoFile(e.target.files?.[0])}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      void handleUploadVideoFile(file);
+                    }}
                   />
 
                   <label className="inline-flex items-center gap-2 cursor-pointer text-xs">
@@ -852,7 +1089,11 @@ export function EditorView({ lang, categories, lessons, settings, onSettingsUpda
                     type="file"
                     accept="application/pdf,image/png,image/jpeg,image/webp,image/gif"
                     className="hidden"
-                    onChange={(e) => void handleUploadAttachment(e.target.files?.[0])}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      void handleUploadAttachment(file);
+                    }}
                   />
                 </div>
 

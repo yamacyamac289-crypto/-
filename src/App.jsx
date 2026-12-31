@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { t } from './i18n.js';
 import {
   loadAllVideoCache,
@@ -24,13 +24,49 @@ import { MonitorView } from './components/MonitorView.jsx';
 import { EditorView } from './components/EditorView.jsx';
 import { AdminView } from './components/AdminView.jsx';
 
+function readInitialUrlState() {
+  if (typeof window === 'undefined') return { page: 'lessons', lessonId: null };
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const lessonId = params.get('lesson');
+    const page = params.get('page');
+    if (lessonId) return { page: 'lessons', lessonId };
+    if (['lessons', 'profile', 'monitor', 'editor', 'admin'].includes(page)) {
+      return { page, lessonId: null };
+    }
+  } catch {
+    // Ignore malformed URLs
+  }
+  return { page: 'lessons', lessonId: null };
+}
+
+function writeUrlState(page, lessonId) {
+  if (typeof window === 'undefined') return;
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('lesson');
+    url.searchParams.delete('page');
+    if (lessonId) {
+      url.searchParams.set('lesson', lessonId);
+    } else if (page && page !== 'lessons') {
+      url.searchParams.set('page', page);
+    }
+    window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+  } catch {
+    // Ignore history API errors
+  }
+}
+
 export default function App() {
+  const initialUrl = readInitialUrlState();
   const [prefs, setPrefs] = useState(() => loadPreferences());
   const [user, setUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [sessionNotice, setSessionNotice] = useState('');
-  const [activePage, setActivePage] = useState('lessons');
-  const [activeLessonId, setActiveLessonId] = useState(null);
+  const [liveUpdateToast, setLiveUpdateToast] = useState('');
+  const [storageMode, setStorageMode] = useState('persistent-disk');
+  const [activePage, setActivePage] = useState(initialUrl.page);
+  const [activeLessonId, setActiveLessonId] = useState(initialUrl.lessonId);
   const [inQuizMode, setInQuizMode] = useState(false);
 
   const [categories, setCategories] = useState([]);
@@ -40,6 +76,10 @@ export default function App() {
   const [quizAttempts, setQuizAttempts] = useState([]);
   const [unlockMap, setUnlockMap] = useState({});
   const [videoCache, setVideoCache] = useState(() => loadAllVideoCache());
+  const curriculumVersionRef = useRef(0);
+  const pendingLessonRef = useRef(initialUrl.lessonId);
+  const userRef = useRef(null);
+  userRef.current = user;
 
   useEffect(() => {
     const html = document.documentElement;
@@ -74,7 +114,15 @@ export default function App() {
     fetch('/api/public/settings')
       .then((r) => r.json())
       .then((data) => {
-        if (active && data?.settings) {
+        if (!active) return;
+        if (data?.storageMode) setStorageMode(data.storageMode);
+        if (data?.curriculumVersion) {
+          curriculumVersionRef.current = Math.max(
+            curriculumVersionRef.current,
+            Number(data.curriculumVersion) || 0
+          );
+        }
+        if (data?.settings) {
           setSettings((prev) => prev || data.settings);
         }
       })
@@ -101,7 +149,80 @@ export default function App() {
     setVideoProgress(progRes.videoProgress);
     setQuizAttempts(progRes.quizAttempts);
     setUnlockMap(progRes.unlockMap);
+    if (currRes.curriculumVersion) {
+      curriculumVersionRef.current = Number(currRes.curriculumVersion) || 0;
+    }
+    return { currRes, progRes };
   }, []);
+
+  // Live sync: poll lightweight version endpoint every 8s and on tab focus so edits appear in seconds
+  useEffect(() => {
+    let active = true;
+    let checking = false;
+
+    const showLiveNotice = () => {
+      const msg =
+        prefs.language === 'en'
+          ? 'Content updated live'
+          : prefs.language === 'es'
+            ? 'Contenido actualizado en vivo'
+            : 'تم تحديث محتوى المنصة تلقائياً';
+      setLiveUpdateToast(msg);
+      window.setTimeout(() => {
+        if (active) setLiveUpdateToast('');
+      }, 4000);
+    };
+
+    const checkForUpdates = async () => {
+      if (checking || document.visibilityState === 'hidden') return;
+      checking = true;
+      try {
+        const res = await fetch('/api/curriculum/version', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const remoteVer = Number(data?.version) || 0;
+        if (remoteVer > 0 && curriculumVersionRef.current === 0) {
+          curriculumVersionRef.current = remoteVer;
+          return;
+        }
+        if (remoteVer > curriculumVersionRef.current) {
+          curriculumVersionRef.current = remoteVer;
+          if (userRef.current) {
+            await loadCurriculumAndProgress();
+            showLiveNotice();
+          } else {
+            const pub = await fetch('/api/public/settings', { cache: 'no-store' }).then((r) => r.json());
+            if (active && pub?.settings) {
+              setSettings(pub.settings);
+            }
+          }
+        }
+      } catch {
+        // Ignore transient offline errors
+      } finally {
+        checking = false;
+      }
+    };
+
+    const timer = window.setInterval(() => void checkForUpdates(), 8000);
+    const onFocusOrVis = () => {
+      if (document.visibilityState === 'visible') void checkForUpdates();
+    };
+    window.addEventListener('focus', onFocusOrVis);
+    document.addEventListener('visibilitychange', onFocusOrVis);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', onFocusOrVis);
+      document.removeEventListener('visibilitychange', onFocusOrVis);
+    };
+  }, [loadCurriculumAndProgress, prefs.language]);
+
+  // Keep shareable URL in sync with active lesson/page
+  useEffect(() => {
+    if (!user) return;
+    writeUrlState(activePage, activeLessonId);
+  }, [user, activePage, activeLessonId]);
 
   useEffect(() => {
     const token = loadToken();
@@ -113,7 +234,18 @@ export default function App() {
       .then(async (res) => {
         setUser(res.user);
         setSettings(res.settings);
-        await loadCurriculumAndProgress();
+        const { currRes, progRes } = await loadCurriculumAndProgress();
+        const target = pendingLessonRef.current;
+        if (
+          target &&
+          currRes.lessons.some((l) => l.id === target) &&
+          progRes.unlockMap[target]
+        ) {
+          setActivePage('lessons');
+          setActiveLessonId(target);
+        } else if (target) {
+          setActiveLessonId(null);
+        }
       })
       .catch((err) => {
         // Only clear session token on explicit auth rejection (401/403), keep on offline/restart glitches
@@ -131,10 +263,20 @@ export default function App() {
     saveToken(token, persist);
     setSessionNotice('');
     try {
-      await loadCurriculumAndProgress();
+      const { currRes, progRes } = await loadCurriculumAndProgress();
       setUser(nextUser);
-      setActivePage('lessons');
-      setActiveLessonId(null);
+      const target = pendingLessonRef.current;
+      if (
+        target &&
+        currRes.lessons.some((l) => l.id === target) &&
+        progRes.unlockMap[target]
+      ) {
+        setActivePage('lessons');
+        setActiveLessonId(target);
+      } else {
+        setActivePage('lessons');
+        setActiveLessonId(null);
+      }
       setInQuizMode(false);
     } catch (err) {
       saveToken(null);
@@ -152,18 +294,21 @@ export default function App() {
     saveToken(null);
     setUser(null);
     setActiveLessonId(null);
+    pendingLessonRef.current = null;
     setInQuizMode(false);
   };
 
   const handleNavigate = (page) => {
     setActivePage(page);
     setActiveLessonId(null);
+    pendingLessonRef.current = null;
     setInQuizMode(false);
   };
 
   const handleOpenLesson = (lessonId) => {
     setActivePage('lessons');
     setActiveLessonId(lessonId);
+    pendingLessonRef.current = lessonId;
     setInQuizMode(false);
     updatePrefs({ lastLessonId: lessonId });
   };
@@ -330,6 +475,7 @@ export default function App() {
             categories={categories}
             lessons={lessons}
             settings={settings}
+            storageMode={storageMode}
             onSettingsUpdated={setSettings}
             onCurriculumChanged={loadCurriculumAndProgress}
           />
@@ -343,6 +489,16 @@ export default function App() {
           />
         )}
       </main>
+
+      {liveUpdateToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 start-5 z-40 rounded-xl bg-teal-800 text-white px-4 py-2.5 text-xs sm:text-sm font-medium shadow-lg border border-teal-700"
+        >
+          {liveUpdateToast}
+        </div>
+      )}
 
       <footer className="border-t border-slate-200 dark:border-slate-800 py-6 mt-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
