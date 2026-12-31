@@ -1735,7 +1735,7 @@ function isVercelMissingSessionSecret() {
 }
 
 const MISSING_SESSION_SECRET_MSG =
-  'تعذّر تثبيت تسجيل الدخول على استضافة Vercel لأن المتغير SESSION_SECRET غير مضاف في إعدادات المشروع. أضف SESSION_SECRET في Vercel (Settings → Environment Variables) ثم أعد النشر.';
+  'الدخول على فيرسل متوقف حالياً لأن المتغير SESSION_SECRET غير مضاف بعد. افتح مشروعك في فيرسل ← الإعدادات ← متغيرات البيئة، أضف المتغير SESSION_SECRET بقيمة عشوائية طويلة، احفظ ثم أعد النشر.';
 
 function ensureSessionConfig(res) {
   if (isVercelMissingSessionSecret()) {
